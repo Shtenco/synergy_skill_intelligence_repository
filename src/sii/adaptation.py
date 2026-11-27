@@ -191,8 +191,8 @@ def write_adaptation(proposal, output_dir):
     directory = Path(output_dir)
     directory.mkdir(parents=True, exist_ok=True)
     destination = directory / f"{proposal['adaptation_id']}.json"
-    temporary = destination.with_suffix(".json.tmp")
     serialized = json.dumps(proposal, ensure_ascii=False, indent=2) + "\n"
-    temporary.write_text(serialized, encoding="utf-8")
-    temporary.replace(destination)
+    # Never overwrite a reviewed or manually edited adaptation record.
+    with destination.open("x", encoding="utf-8") as handle:
+        handle.write(serialized)
     return destination
