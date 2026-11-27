@@ -15,11 +15,17 @@ Discover -> acquire -> extract -> normalize -> deduplicate -> security triage ->
 
 ## Quality score (0–100)
 
-Task fit 20; completeness 20; documentation/examples 15; architecture/reusability 15; model/runtime compatibility 10; maintenance 10; license clarity 5; security posture 5. A critical license or security failure overrides the score and blocks deployment.
+The target evaluation score is task fit 20; completeness 20; documentation/examples 15; architecture/reusability 15; model/runtime compatibility 10; maintenance 10; license clarity 5; security posture 5. A critical license or security failure overrides the score and blocks deployment.
+
+The current implemented score is only an eight-signal structural heuristic (description, triggers, inputs, outputs, procedure, examples, constraints and failure handling). It is not the target evaluation score and does not approve an asset. Task-fit and model/runtime scores require benchmark execution and human review.
 
 ## Target architecture
 
 Sources -> Acquisition -> Extraction -> Normalization -> Provenance Registry -> Security Triage + Deduplication -> Evaluation Queue -> Model-specific Adaptation -> Sandboxed Benchmark Harness -> Approved Skill Registry -> Search API/MCP -> SYNERGY Agent Router -> Outcome Telemetry -> Improvement Proposals.
+
+## Implemented local pipeline
+
+`python -m sii ingest` refreshes each source default branch, records its commit SHA and extracts bounded text assets. `python -m sii audit` writes metadata-only static triage. `python -m sii normalize` maps records to `schemas/asset.schema.json`. `python -m sii index` builds a local SQLite FTS5 index, and `python -m sii search <query>` searches asset names, descriptions, domains and content. Raw and normalized third-party text plus the SQLite index remain local and are excluded from Git by default. Benchmark fixtures are synthetic; a provider-specific execution adapter is still pending.
 
 ## Constraints
 
