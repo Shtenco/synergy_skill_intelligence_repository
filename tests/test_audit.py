@@ -130,7 +130,7 @@ Follow the response procedure.
         self.assertIn("operations", row["domain"])
 
     def test_normalizer_preserves_inline_trigger_lists(self):
-        content = '---\\nname: Search\\ntriggers: ["find skills", "rank assets"]\\n---\\n# Search'
+        content = '---\nname: Search\ntriggers: ["find skills", "rank assets"]\n---\n# Search'
         raw = [{
             "repository": "acme/skills", "path": "search/SKILL.md",
             "commit_sha": "ghi", "kind": "skill", "content": content,
