@@ -6,6 +6,7 @@
     "asset_id",
     "name",
     "kind",
+    "source",
     "declared",
     "capability_terms",
     "domain",
@@ -124,6 +125,42 @@
       "items": {
         "type": "string"
       }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "path",
+        "commit_sha",
+        "content_sha256"
+      ],
+      "properties": {
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commit_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
