@@ -1,0 +1,56 @@
+name: Skill source ingestion and audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "sources/sources.json"
+      - "src/sii/**"
+      - "pyproject.toml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sii-ingestion
+  cancel-in-progress: false
+
+jobs:
+  ingest-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Git
+        run: git --version
+      - name: Install SII
+        run: python -m pip install -e .
+      - name: Acquire 118 candidate repositories and extract skill/prompt artifacts
+        run: python -m sii ingest
+      - name: Run static audit
+        run: python -m sii audit
+      - name: Publish metadata-only audit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/audit_report.jsonl
+          if ! git diff --cached --quiet; then
+            git commit -m "Add source ingestion audit metadata"
+            git push
+          fi
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synergy-skill-intelligence-audit
+          path: data/audit_report.jsonl
+          if-no-files-found: ignore
+          retention-days: 30
