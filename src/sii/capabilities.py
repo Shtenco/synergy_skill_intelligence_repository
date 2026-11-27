@@ -134,7 +134,11 @@ def match_assets(query, rows=None, limit=10, include_unreviewed=True):
         profile = profile_asset(asset)
         title_terms = _tokens(asset.get("name", ""))
         description_terms = _tokens(asset.get("description", ""))
-        declared_terms = set(profile["capability_terms"])
+        declared_terms = _tokens(" ".join(
+            value
+            for field in DECLARED_FIELDS
+            for value in profile["declared"].get(field, [])
+        ))
         content_terms = _tokens(asset.get("content", "")[:50000])
         overlap_title = query_terms & title_terms
         overlap_description = query_terms & description_terms
