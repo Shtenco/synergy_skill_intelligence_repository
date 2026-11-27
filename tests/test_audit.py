@@ -37,7 +37,7 @@ class AuditTests(unittest.TestCase):
 
     def test_agent_rules_are_extracted(self):
         self.assertEqual(classify_path("AGENTS.md"), "agent_rule")
-        self.assertEqual(classify_path(".cursor/rules/security.mdc"), None)
+        self.assertEqual(classify_path(".cursor/rules/security.mdc"), "agent_rule")\n        self.assertEqual(classify_path("prompts/system-prompt.md"), "system_prompt")
 
 
 if __name__ == "__main__":
