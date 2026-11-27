@@ -12,6 +12,7 @@ REGISTRY = ROOT / "sources" / "sources.json"
 DATA = ROOT / "data"
 CACHE = DATA / "source_repos"
 CATALOG = DATA / "catalog.jsonl"
+INGESTION_REPORT = DATA / "ingestion_status.jsonl"
 MAX_FILE_BYTES = 512_000
 MAX_LICENSE_BYTES = 128_000
 MAX_ARTIFACTS_PER_REPO = 500
@@ -273,15 +274,44 @@ def main():
     if args.limit:
         sources = sources[:args.limit]
     CACHE.mkdir(parents=True, exist_ok=True)
-    records, refreshed = [], set()
+    records, refreshed, statuses = [], set(), []
     for i, src in enumerate(sources, 1):
+        started_at = datetime.now(timezone.utc).isoformat()
         try:
-            records.extend(acquire(src, i, len(sources)))
+            extracted = acquire(src, i, len(sources))
+            records.extend(extracted)
             refreshed.add(src["repository"])
+            statuses.append({
+                "repository": src["repository"], "priority": src.get("priority"),
+                "status": "INGESTED", "branch": extracted[0].get("branch") if extracted else None,
+                "commit_sha": extracted[0].get("commit_sha") if extracted else None,
+                "artifact_count": len(extracted), "started_at": started_at,
+                "finished_at": datetime.now(timezone.utc).isoformat(), "error": None
+            })
         except Exception as exc:
-            print(f"[{i}/{len(sources)}] ERROR {src['repository']}: {exc}")
+            message = f"{type(exc).__name__}: {exc}"[:1000]
+            print(f"[{i}/{len(sources)}] ERROR {src['repository']}: {message}")
+            statuses.append({
+                "repository": src["repository"], "priority": src.get("priority"),
+                "status": "ERROR", "branch": None, "commit_sha": None,
+                "artifact_count": 0, "started_at": started_at,
+                "finished_at": datetime.now(timezone.utc).isoformat(), "error": message
+            })
+    DATA.mkdir(parents=True, exist_ok=True)
+    with INGESTION_REPORT.open("w", encoding="utf-8") as report:
+        for status in statuses:
+            report.write(json.dumps(status, ensure_ascii=False) + "\\n")
     total = write_catalog(records, refreshed)
-    print(f"Catalog contains {total} assets; refreshed {len(refreshed)}/{len(sources)} selected sources.")
+    failed = [item for item in statuses if item["status"] != "INGESTED"]
+    zero_assets = [item["repository"] for item in statuses
+                   if item["status"] == "INGESTED" and item["artifact_count"] == 0]
+    print(json.dumps({
+        "selected_sources": len(sources), "ingested": len(refreshed),
+        "failed": len(failed), "repositories_with_zero_matching_artifacts": zero_assets,
+        "catalog_assets": total, "status_report": str(INGESTION_REPORT)
+    }, ensure_ascii=False, indent=2))
+    if failed:
+        raise SystemExit(f"Ingestion incomplete: {len(failed)} of {len(sources)} selected repositories failed. See {INGESTION_REPORT}.")
 
 
 if __name__ == "__main__":
