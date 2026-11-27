@@ -221,11 +221,11 @@ conflicts_with: [Legacy Deployer]
             with patch("sii.graph.DB_PATH", database):
                 summary = build_skill_graph(assets)
                 neighborhood = graph_neighbors("Planner", depth=1)
+                unresolved = graph_unresolved()
         self.assertEqual(summary, {"nodes": 2, "edges": 1, "unresolved": 1, "ambiguous": 0})
         self.assertEqual(neighborhood["status"], "OK")
         self.assertEqual({node["name"] for node in neighborhood["nodes"]}, {"Planner", "Checklist"})
         self.assertEqual(neighborhood["edges"][0]["relation_type"], "DEPENDS_ON")
-        unresolved = graph_unresolved()
         self.assertEqual(unresolved[0]["target_reference"], "Missing Asset")
         self.assertEqual(unresolved[0]["status"], "UNRESOLVED")
 
