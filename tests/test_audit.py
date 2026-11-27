@@ -9,9 +9,71 @@ from sii.cli import classify_path
 from sii.index import build_index, normalize_records, search_assets
 from sii.graph import build_skill_graph, graph_neighbors, graph_unresolved, plan_composition
 from sii.capabilities import profile_asset, match_assets
+from sii.adaptation import prepare_adaptation, write_adaptation
 
 
 class AuditTests(unittest.TestCase):
+    def test_adaptation_plan_is_non_mutating_and_governed(self):
+        source_content = """---
+name: Data Analyst
+---
+# Data Analyst
+Analyze the supplied dataset and produce a report.
+Never expose private records.
+"""
+        asset = {
+            "asset_id": "asset-123", "name": "Data Analyst", "kind": "skill",
+            "source": {
+                "repository": "acme/skills", "path": "data/SKILL.md",
+                "commit_sha": "abc123",
+            },
+            "content": source_content,
+            "content_sha256": __import__("hashlib").sha256(
+                source_content.encode("utf-8")
+            ).hexdigest(),
+            "triage_status": "NEEDS_REVIEW",
+            "license_policy": "MANUAL_REVIEW_REQUIRED",
+        }
+        proposal = prepare_adaptation(
+            asset, "gpt", model_id="example-model-id", runtime="example-runtime"
+        )
+        self.assertEqual(proposal["status"], "PREPARATION_ONLY")
+        self.assertFalse(proposal["transformation"]["applied"])
+        self.assertIsNone(proposal["transformation"]["adapted_content"])
+        self.assertFalse(proposal["governance"]["promotion_permitted"])
+        self.assertFalse(proposal["governance"]["execution_permitted"])
+        self.assertEqual(proposal["parent"]["content_sha256"], asset["content_sha256"])
+        self.assertIn("Never expose private records.", source_content)
+        self.assertEqual(proposal["target"]["model_id"], "example-model-id")
+        self.assertTrue(proposal["source_structure"]["headings"])
+        self.assertEqual(proposal["validation"]["human_review"], "PENDING")
+
+    def test_adaptation_refuses_source_hash_mismatch_and_unknown_target(self):
+        asset = {
+            "asset_id": "bad", "name": "Broken", "content": "# actual content",
+            "content_sha256": "0" * 64,
+        }
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            prepare_adaptation(asset, "gpt")
+        asset.pop("content_sha256")
+        with self.assertRaisesRegex(ValueError, "Unsupported target"):
+            prepare_adaptation(asset, "imaginary")
+
+    def test_adaptation_brief_writes_metadata_without_copying_source(self):
+        asset = {
+            "asset_id": "local-1", "name": "Local Skill", "kind": "skill",
+            "source": {"repository": "acme/local", "path": "SKILL.md"},
+            "content": "# Local Skill\nDo the task safely.",
+        }
+        proposal = prepare_adaptation(asset, "local", model_id="model@sha256:abc")
+        with tempfile.TemporaryDirectory() as temp:
+            destination = write_adaptation(proposal, temp)
+            saved = json.loads(destination.read_text(encoding="utf-8"))
+        self.assertTrue(destination.exists())
+        self.assertEqual(saved["adaptation_id"], proposal["adaptation_id"])
+        self.assertNotIn("Do the task safely.", destination.read_text(encoding="utf-8"))
+        self.assertEqual(saved["target"]["key"], "local")
+
     def test_unknown_license_blocks_redistribution(self):
         result = license_evidence({"license_file": None, "license_text": None})
         self.assertEqual(result["license_status"], "UNKNOWN")
