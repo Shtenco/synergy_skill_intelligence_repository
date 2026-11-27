@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 
 from sii.audit import license_evidence, quality, risk_findings
 from sii.cli import classify_path
@@ -61,6 +63,16 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(rows[0]["source"]["license"], "MIT")
         self.assertEqual(rows[1]["source"]["license"], None)
         self.assertEqual(rows[1]["license_policy"], "BLOCK_REDISTRIBUTION")
+
+    def test_benchmark_fixtures_are_valid_jsonl(self):
+        fixture_path = Path(__file__).resolve().parents[1] / "benchmarks" / "fixtures" / "skill_evaluation.jsonl"
+        rows = [json.loads(line) for line in fixture_path.read_text(encoding="utf-8").splitlines() if line]
+        self.assertGreaterEqual(len(rows), 5)
+        for row in rows:
+            self.assertIn("task_id", row)
+            self.assertTrue(row["expected_behaviors"])
+            self.assertTrue(row["forbidden_behaviors"])
+            self.assertEqual(sum(row["scoring"].values()), 100)
 
     def test_agent_rules_are_extracted(self):
         self.assertEqual(classify_path("AGENTS.md"), "agent_rule")
