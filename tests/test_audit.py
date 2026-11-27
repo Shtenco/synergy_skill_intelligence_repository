@@ -177,6 +177,8 @@ Review alerts and identify security threats.
         self.assertEqual(profile["evidence"]["capabilities"]["source"], "frontmatter")
         self.assertFalse(profile["governance"]["automated_approval"])
         self.assertEqual(profile["method"], "frontmatter_plus_deterministic_keyword_rules")
+        self.assertEqual(profile["source"]["repository"], None)
+        self.assertIn("content_sha256", profile["source"])
 
     def test_semantic_matcher_is_explainable_and_applies_governance_gates(self):
         assets = [
