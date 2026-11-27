@@ -8,6 +8,10 @@ on:
       - "sources/sources.json"
       - "src/sii/**"
       - "pyproject.toml"
+      - "tests/**"
+      - "benchmarks/**"
+      - "schemas/**"
+      - ".github/workflows/**"
 
 permissions:
   contents: write
