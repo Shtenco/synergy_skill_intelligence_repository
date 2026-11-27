@@ -15,7 +15,7 @@ CATALOG = DATA / "catalog.jsonl"
 MAX_FILE_BYTES = 512_000
 MAX_LICENSE_BYTES = 128_000
 MAX_ARTIFACTS_PER_REPO = 500
-TEXT_SUFFIXES = {".md", ".txt", ".yaml", ".yml", ".json", ".toml", ".xml", ".prompt", ".jinja", ".j2"}
+TEXT_SUFFIXES = {".md", ".txt", ".yaml", ".yml", ".json", ".toml", ".xml", ".prompt", ".jinja", ".j2", ".mdc"}
 
 
 def run(cmd, cwd=None):
@@ -33,6 +33,8 @@ def classify_path(path):
         return "agent_rule" if name in {"agents.md", "claude.md", "gemini.md"} else "skill"
     if name.endswith((".subagent.md", ".agent.md")) or name in {"subagent.md", "agent.md"}:
         return "subagent"
+    if "system" in name and "prompt" in name and suffix in TEXT_SUFFIXES:
+        return "system_prompt"
     if suffix in {".prompt", ".jinja", ".j2"} or ("prompt" in name and suffix in TEXT_SUFFIXES):
         return "prompt"
     if ".github" in parts and "workflows" in parts and suffix in {".yml", ".yaml"}:
@@ -45,7 +47,7 @@ def classify_path(path):
         return "subagent"
     if parts.intersection({"tools", "tool_specs", "tool-specs", "openapi", "functions"}) and suffix in TEXT_SUFFIXES:
         return "tool_spec"
-    if parts.intersection({"rules", ".claude/rules", ".cursor/rules"}) and suffix in TEXT_SUFFIXES:
+    if ("rules" in parts or (".cursor" in parts and "rules" in parts) or (".claude" in parts and "rules" in parts)) and suffix in TEXT_SUFFIXES:
         return "agent_rule"
     if parts.intersection({"prompt", "prompts", "system-prompts", "system_prompts"}) and suffix in TEXT_SUFFIXES:
         return "system_prompt" if "system" in "/".join(parts) else "prompt"
