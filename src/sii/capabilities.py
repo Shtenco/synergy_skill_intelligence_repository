@@ -46,7 +46,12 @@ def profile_asset(asset):
     }
     title = asset.get("name", "")
     description = asset.get("description", "")
-    corpus = "\n".join([title, description, *declared["capabilities"], *declared["tools"]])
+    corpus = "\n".join([
+        title, description,
+        *declared["capabilities"], *declared["tools"],
+        *declared["inputs"], *declared["outputs"],
+        *declared["triggers"], *declared["domains"],
+    ])
     terms = sorted(_tokens(corpus))
     text_tokens = _tokens(content)
     evidence = {}
