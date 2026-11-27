@@ -42,8 +42,9 @@ def acquire(src, index, total):
         try:
             size=int(run(["git","cat-file","-s",f"HEAD:{rel}"],dest))
             if size>MAX_FILE_BYTES: continue
-            content=run(["git","show",f"HEAD:{rel}"],dest)
-            raw=content.encode("utf-8")
+            blob=subprocess.run(["git","show",f"HEAD:{rel}"],cwd=dest,check=True,capture_output=True).stdout
+            content=blob.decode("utf-8")
+            raw=blob
             records.append({"repository":src["repository"],"url":src["url"],"commit_sha":commit,"branch":branch,"license_file":license_path,"path":rel,"kind":kind,"content_sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),"content":content,"acquired_at":datetime.now(timezone.utc).isoformat()})
         except Exception as exc:
             print(f"  artifact skipped {rel}: {exc}")
