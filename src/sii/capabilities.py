@@ -1,10 +1,7 @@
 from __future__ import annotations
 
 import json
-import math
 import re
-from collections import Counter
-from pathlib import Path
 
 from .index import NORMALIZED, _frontmatter
 
@@ -87,6 +84,12 @@ def profile_asset(asset):
         "asset_id": asset.get("asset_id"),
         "name": title,
         "kind": asset.get("kind"),
+        "source": {
+            "repository": asset.get("source", {}).get("repository"),
+            "path": asset.get("source", {}).get("path"),
+            "commit_sha": asset.get("source", {}).get("commit_sha"),
+            "content_sha256": asset.get("content_sha256"),
+        },
         "declared": declared,
         "capability_terms": terms,
         "domain": asset.get("domain", []),
