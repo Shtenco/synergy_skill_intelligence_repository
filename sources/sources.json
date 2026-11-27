@@ -771,5 +771,7 @@
       "priority": "P2",
       "status": "candidate"
     }
-  ]
+  ],
+  "ingestion_requested_at": "2026-11-28",
+  "ingestion_mode": "blobless-shallow-clone; extract only skill and prompt artifacts; no third-party code execution; publish metadata-only audit report"
 }
