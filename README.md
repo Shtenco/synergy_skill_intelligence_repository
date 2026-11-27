@@ -12,7 +12,9 @@ Turn external agent capabilities into versioned, provenance-preserving, security
 - [x] 136 source candidates registered; 48 repository records checked against GitHub (47 active, 1 archived candidate)
 - [ ] First 100–200 source repositories cloned and audited
 - [ ] Model-specific adaptation and benchmark harness
-- [x] Canonical asset normalization and local SQLite full-text index
+- [x] Canonical asset normalization, structured YAML frontmatter extraction and local SQLite full-text index
+- [x] Stable asset identity across upstream revisions; source revision tracked separately
+- [x] 15 unit-test cases covering audit, extraction, normalization and FTS integration
 - [ ] Semantic search API and MCP interface
 - [ ] Feedback-driven version evolution
 
@@ -39,6 +41,6 @@ Ingestion only clones and reads source files. It never executes third-party scri
 ## Trust model
 Every imported asset is untrusted until reviewed. Preserve upstream URL, commit SHA, original path, license evidence and content hash. Do not execute imported code. Quarantine suspicious content. Public visibility does not grant redistribution rights.
 
-A GitHub Actions workflow is configured to run unit tests, acquire all 136 registered source candidates and publish a metadata-only audit report. The static license classifier is only a heuristic: unknown licenses block redistribution, and recognized matches still require human review. Check the Actions tab for run status and artifacts. The runner does not execute imported code.
+A GitHub Actions workflow is configured to run unit tests, acquire all 136 registered source candidates and publish a metadata-only audit report. Workflow execution and a complete 136-source ingestion have not yet been independently verified; treat the Actions tab as the source of truth for run status and artifacts. The static license classifier is only a heuristic: unknown licenses block redistribution, and recognized matches still require human review. The runner does not execute imported code.
 
 See docs/ARCHITECTURE.md, docs/EVALUATION.md, docs/ADAPTATION.md, SECURITY.md and sources/sources.json.
