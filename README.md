@@ -12,7 +12,8 @@ Turn external agent capabilities into versioned, provenance-preserving, security
 - [x] 136 source candidates registered; 48 repository records checked against GitHub (47 active, 1 archived candidate)
 - [ ] First 100–200 source repositories cloned and audited
 - [ ] Model-specific adaptation and benchmark harness
-- [ ] Search API, semantic index and MCP interface
+- [x] Canonical asset normalization and local SQLite full-text index
+- [ ] Semantic search API and MCP interface
 - [ ] Feedback-driven version evolution
 
 ## Quick start
@@ -22,6 +23,9 @@ Requirements: Python 3.10+, Git.
     pip install -e .
     python -m sii ingest --limit 20
     python -m sii audit
+python -m sii normalize
+python -m sii index
+python -m sii search "research agent"
 
 Ingestion only clones and reads source files. It never executes third-party scripts, install hooks, notebooks or skills.
 
