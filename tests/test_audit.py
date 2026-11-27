@@ -1,7 +1,7 @@
 import unittest
 
-from sii.cli import classify_path
 from sii.audit import license_evidence, quality, risk_findings
+from sii.cli import classify_path
 from sii.index import normalize_records
 
 
@@ -34,10 +34,14 @@ class AuditTests(unittest.TestCase):
     def test_workflow_and_tool_specs_are_extracted(self):
         self.assertEqual(classify_path(".github/workflows/ci.yml"), "workflow")
         self.assertEqual(classify_path("tools/search/openapi.yaml"), "tool_spec")
-        self.assertEqual(classify_path("prompts/system-prompt.md"), "prompt")
+        self.assertEqual(classify_path("prompts/system-prompt.md"), "system_prompt")
 
     def test_normalizer_emits_required_schema_fields(self):
-        raw = [{"repository": "acme/skills", "path": "skills/demo/SKILL.md", "commit_sha": "abc", "branch": "main", "kind": "skill", "content": "# Demo\\nDescription: test", "content_sha256": "a" * 64}]
+        raw = [{
+            "repository": "acme/skills", "path": "skills/demo/SKILL.md",
+            "commit_sha": "abc", "branch": "main", "kind": "skill",
+            "content": "# Demo\nDescription: test", "content_sha256": "a" * 64
+        }]
         rows = normalize_records(raw, [])
         self.assertEqual(rows[0]["kind"], "skill")
         self.assertEqual(rows[0]["triage_status"], "NEEDS_REVIEW")
@@ -46,7 +50,7 @@ class AuditTests(unittest.TestCase):
 
     def test_agent_rules_are_extracted(self):
         self.assertEqual(classify_path("AGENTS.md"), "agent_rule")
-        self.assertEqual(classify_path(".cursor/rules/security.mdc"), "agent_rule")\n        self.assertEqual(classify_path("prompts/system-prompt.md"), "system_prompt")
+        self.assertEqual(classify_path(".cursor/rules/security.mdc"), "agent_rule")
 
 
 if __name__ == "__main__":
