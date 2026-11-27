@@ -14,9 +14,9 @@ Turn external agent capabilities into versioned, provenance-preserving, security
 - [ ] Model-specific adaptation and benchmark harness
 - [x] Canonical asset normalization, structured YAML frontmatter extraction and local SQLite full-text index
 - [x] Stable asset identity across upstream revisions; source revision tracked separately
-- [x] 22 unit-test cases covering audit, extraction, normalization, FTS, graph traversal and capability matching
+- [x] 22 unit-test methods covering audit, extraction, normalization, FTS, graph traversal and capability matching
 - [x] Provenance-aware skill relationship graph with unresolved-reference tracking
-- [x] Explainable capability profiling and governance-aware lexical matching (no embeddings or LLM inference)
+- [x] Explainable capability profiling with source provenance and governance-aware lexical matching (no embeddings or LLM inference)
 - [ ] Embedding-based semantic search API and MCP interface
 - [ ] Feedback-driven version evolution
 
