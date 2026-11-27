@@ -94,7 +94,7 @@ def acquire(src, index, total):
     dest, branch = refresh_repository(src)
     commit = run(["git", "rev-parse", "HEAD"], dest)
     paths = run(["git", "ls-tree", "-r", "--name-only", "HEAD"], dest).splitlines()
-    license_path = next((p for p in paths if Path(p).name.lower().startswith("license")), None)
+    license_path = next((p for p in paths if Path(p).name.lower().startswith(("license", "copying"))), None)
     license_text = None
     if license_path:
         try:
