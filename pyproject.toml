@@ -7,7 +7,10 @@ name = "synergy-skill-intelligence"
 version = "0.1.0"
 description = "Governed ingestion, evaluation and lifecycle management for AI agent skills"
 requires-python = ">=3.10"
-dependencies = []\n\n[project.optional-dependencies]\nvalidation = ["jsonschema>=4.21"]
+dependencies = []
+
+[project.optional-dependencies]
+validation = ["jsonschema>=4.21"]
 
 [project.scripts]
 sii = "sii.cli:main"
