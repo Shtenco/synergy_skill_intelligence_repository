@@ -100,8 +100,9 @@ def normalize_records(raw_rows, audit_rows):
             (line.strip().lstrip("#").strip() for line in content.splitlines()
              if line.strip().startswith("#")), Path(path).stem or "Untitled"
         )
+        # Identity is the logical source location; revisions are tracked separately.
         asset_id = hashlib.sha256(
-            f"{row.get('repository')}:{path}:{row.get('commit_sha')}".encode()
+            f"{row.get('repository')}:{path}".encode()
         ).hexdigest()
         kind = row.get("kind", "unknown")
         if kind not in {"skill", "prompt", "system_prompt", "subagent", "workflow", "tool_spec", "agent_rule", "reference", "unknown"}:
@@ -133,7 +134,7 @@ def normalize_records(raw_rows, audit_rows):
             "quality_score": audit.get("quality_score_heuristic"),
             "risk_flags": audit.get("risk_flags", []),
             "duplicate_of": audit.get("duplicate_of"),
-            "version": "1.0.0",
+            "version": metadata.get("version") or ("0.0.0+" + (row.get("commit_sha", "unknown")[:12])),
             "license_status": audit.get("license_status", "UNKNOWN"),
             "license_policy": audit.get("license_policy", "BLOCK_REDISTRIBUTION"),
         })
