@@ -25,7 +25,7 @@ Sources -> Acquisition -> Extraction -> Normalization -> Provenance Registry -> 
 
 ## Implemented local pipeline
 
-`python -m sii ingest` refreshes each source default branch, records its commit SHA and extracts bounded text assets. `python -m sii audit` writes metadata-only static triage. `python -m sii normalize` maps records to `schemas/asset.schema.json`. `python -m sii index` builds a local SQLite FTS5 index, and `python -m sii search <query>` searches asset names, descriptions, domains and content. Raw and normalized third-party text plus the SQLite index remain local and are excluded from Git by default. Benchmark fixtures are synthetic; a provider-specific execution adapter is still pending.
+`python -m sii ingest` refreshes each source default branch, records its commit SHA and extracts bounded text assets. `python -m sii audit` writes metadata-only static triage. `python -m sii normalize` maps records to `schemas/asset.schema.json`. `python -m sii index` builds a local SQLite FTS5 index, and `python -m sii search <query>` searches asset names, descriptions, domains and content. `python -m sii graph` builds a provenance-aware relationship graph in the same local database; `python -m sii graph-search <asset> --depth N` returns a bounded neighborhood. Explicit frontmatter fields (`depends_on`, `dependencies`, `specializes`, `conflicts_with`, `composes_with`, `supersedes`, `related_assets`) create typed edges. Exact content-hash matches create duplicate edges. Unresolved and ambiguous references are retained separately rather than silently discarded. The graph does not infer semantic relationships from arbitrary prose. Raw and normalized third-party text plus the SQLite index remain local and are excluded from Git by default. Benchmark fixtures are synthetic; a provider-specific execution adapter is still pending.
 
 ## Constraints
 
@@ -36,3 +36,4 @@ Sources -> Acquisition -> Extraction -> Normalization -> Provenance Registry -> 
 - Keep credentials, private data and local logs out of Git.
 - Require approval before promoting adaptations.
 - Preserve evidence for all quality and security decisions.
+- Treat graph edges as source claims or exact-hash matches, not proof of semantic equivalence or runtime compatibility.
