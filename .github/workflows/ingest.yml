@@ -63,6 +63,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: synergy-skill-intelligence-audit
-          path: data/audit_report.jsonl
+          path: |
+            data/ingestion_status.jsonl
+            data/audit_report.jsonl
           if-no-files-found: ignore
           retention-days: 30
