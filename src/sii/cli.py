@@ -16,14 +16,20 @@ def run(cmd, cwd=None):
     return p.stdout.strip()
 
 def is_candidate(path):
-    name=Path(path).name
+    p=Path(path)
+    name=p.name
     lower=name.lower()
+    parts={part.lower() for part in p.parts[:-1]}
     if name.upper() in {"SKILL.MD","AGENTS.MD","CLAUDE.MD","GEMINI.MD"}:
         return "skill"
     if lower.endswith((".prompt",".prompt.md",".jinja",".j2")):
         return "prompt"
-    if "prompt" in lower and Path(lower).suffix in {".md",".txt",".yaml",".yml"}:
+    if "prompt" in lower and p.suffix.lower() in {".md",".txt",".yaml",".yml",".json"}:
         return "prompt"
+    if parts.intersection({"prompt","prompts","system-prompts","system_prompts"} ) and p.suffix.lower() in {".md",".txt",".yaml",".yml",".json"}:
+        return "prompt"
+    if "agents" in parts and p.suffix.lower() in {".md",".yaml",".yml"}:
+        return "skill"
     return None
 
 def acquire(src, index, total):
