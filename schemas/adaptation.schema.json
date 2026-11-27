@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SYNERGY Model Adaptation Preparation Record",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "adaptation_id",
+    "status",
+    "created_at",
+    "method_version",
+    "parent",
+    "target",
+    "source_structure",
+    "transformation",
+    "validation",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "adaptation_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "const": "PREPARATION_ONLY"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "method_version": {
+      "type": "string"
+    },
+    "parent": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "repository",
+        "path",
+        "commit_sha",
+        "content_sha256",
+        "version",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commit_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "key",
+        "family",
+        "model_id",
+        "runtime",
+        "exact_compatibility_verified",
+        "verification_required"
+      ],
+      "properties": {
+        "key": {
+          "enum": [
+            "gpt",
+            "claude",
+            "gemini",
+            "qwen",
+            "local"
+          ]
+        },
+        "family": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exact_compatibility_verified": {
+          "const": false
+        },
+        "verification_required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "source_structure": {
+      "type": "object",
+      "required": [
+        "headings",
+        "content_bytes",
+        "content_lines"
+      ],
+      "properties": {
+        "headings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "heading",
+              "level",
+              "start_line"
+            ],
+            "properties": {
+              "heading": {
+                "type": "string"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "content_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "content_lines": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "transformation": {
+      "type": "object",
+      "required": [
+        "applied",
+        "adapted_content",
+        "unified_diff",
+        "instructions",
+        "preservation_invariants"
+      ],
+      "properties": {
+        "applied": {
+          "const": false
+        },
+        "adapted_content": {
+          "type": "null"
+        },
+        "unified_diff": {
+          "type": "null"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "preservation_invariants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "checks",
+        "benchmark_results",
+        "security_results",
+        "human_review"
+      ],
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "status"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "const": "NOT_RUN"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "benchmark_results": {
+          "type": "array"
+        },
+        "security_results": {
+          "type": "array"
+        },
+        "human_review": {
+          "const": "PENDING"
+        }
+      },
+      "additionalProperties": false
+    },
+    "governance": {
+      "type": "object",
+      "required": [
+        "promotion_permitted",
+        "automated_approval",
+        "execution_permitted",
+        "license_policy",
+        "triage_status",
+        "blockers"
+      ],
+      "properties": {
+        "promotion_permitted": {
+          "const": false
+        },
+        "automated_approval": {
+          "const": false
+        },
+        "execution_permitted": {
+          "const": false
+        },
+        "license_policy": {
+          "type": "string"
+        },
+        "triage_status": {
+          "type": "string"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
