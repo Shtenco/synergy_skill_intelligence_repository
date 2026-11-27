@@ -15,17 +15,51 @@ DB_PATH = DATA / "skills.sqlite3"
 
 
 def _frontmatter(content):
+    """Parse a safe subset of YAML frontmatter commonly used by skill files.
+
+    Supports scalar fields, quoted scalars, inline lists and indented list items.
+    YAML tags, anchors, aliases and arbitrary YAML expressions are not evaluated.
+    """
     if not content.startswith("---"):
         return {}
     match = re.match(r"^---\s*\n(.*?)\n---\s*(?:\n|$)", content, re.S)
     if not match:
         return {}
+
+    def scalar(value):
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in {"\"", "'"}:
+            value = value[1:-1]
+        if value.startswith("[") and value.endswith("]"):
+            inner = value[1:-1].strip()
+            if not inner:
+                return []
+            parts = re.split(r",(?=(?:[^\"']|\"[^\"]*\"|'[^']*')*$)", inner)
+            return [scalar(item) for item in parts]
+        return value
+
     values = {}
+    active_list = None
     for line in match.group(1).splitlines():
-        if ":" not in line or line[:1].isspace():
+        if not line.strip() or line.lstrip().startswith("#"):
             continue
-        key, value = line.split(":", 1)
-        values[key.strip().lower()] = value.strip().strip("\"'")
+        if line[:1].isspace():
+            stripped = line.strip()
+            if active_list and stripped.startswith("- "):
+                values[active_list].append(scalar(stripped[2:]))
+            continue
+        if ":" not in line:
+            active_list = None
+            continue
+        key, raw_value = line.split(":", 1)
+        key = key.strip().lower().replace("-", "_")
+        raw_value = raw_value.strip()
+        if not raw_value:
+            values[key] = []
+            active_list = key
+        else:
+            values[key] = scalar(raw_value)
+            active_list = None
     return values
 
 
@@ -77,8 +111,15 @@ def normalize_records(raw_rows, audit_rows):
             "kind": kind,
             "name": name[:300],
             "description": _description(content, metadata),
-            "domain": _domain(name + "\n" + content[:12000]),
-            "triggers": [metadata["triggers"]] if metadata.get("triggers") else [],
+            "domain": sorted(set(
+                (metadata.get("domains", []) if isinstance(metadata.get("domains", []), list)
+                 else [metadata["domains"]] if metadata.get("domains") else [])
+                + _domain(name + "\n" + content[:12000])
+            )),
+            "triggers": (
+                metadata.get("triggers", []) if isinstance(metadata.get("triggers", []), list)
+                else [metadata["triggers"]] if metadata.get("triggers") else []
+            ),
             "content": content,
             "source": {
                 "repository": row.get("repository", ""),
