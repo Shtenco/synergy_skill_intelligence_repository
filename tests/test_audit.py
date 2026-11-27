@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -28,7 +29,7 @@ Never expose private records.
                 "commit_sha": "abc123",
             },
             "content": source_content,
-            "content_sha256": __import__("hashlib").sha256(
+            "content_sha256": hashlib.sha256(
                 source_content.encode("utf-8")
             ).hexdigest(),
             "triage_status": "NEEDS_REVIEW",
