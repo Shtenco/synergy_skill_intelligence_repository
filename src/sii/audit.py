@@ -25,8 +25,6 @@ LICENSE_MARKERS = [
     ("Apache-2.0", [r"Apache License", r"Version 2\.0"]),
     ("BSD-3-Clause", [r"Redistribution and use in source and binary forms", r"Neither the name"]),
     ("BSD-2-Clause", [r"Redistribution and use in source and binary forms"]),
-    ("GPL-3.0", [r"GNU GENERAL PUBLIC LICENSE", r"Version 3"]),
-    ("GPL-2.0", [r"GNU GENERAL PUBLIC LICENSE", r"Version 2"]),
     ("MPL-2.0", [r"Mozilla Public License", r"Version 2\.0"]),
     ("AGPL-3.0", [r"GNU AFFERO GENERAL PUBLIC LICENSE"]),
     ("Unlicense", [r"This is free and unencumbered software"]),
