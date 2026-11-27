@@ -23,9 +23,9 @@ Requirements: Python 3.10+, Git.
     pip install -e .
     python -m sii ingest --limit 20
     python -m sii audit
-python -m sii normalize
-python -m sii index
-python -m sii search "research agent"
+    python -m sii normalize
+    python -m sii index
+    python -m sii search "research agent"
 
 Ingestion only clones and reads source files. It never executes third-party scripts, install hooks, notebooks or skills.
 
