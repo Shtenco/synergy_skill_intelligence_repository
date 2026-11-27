@@ -77,16 +77,10 @@ def refresh_repository(src):
     if not dest.exists():
         run(["git", "clone", "--depth", "1", "--filter=blob:none", "--no-checkout",
              "--single-branch", src["url"], str(dest)])
-    head_info = run(["git", "ls-remote", "--symref", "origin", "HEAD"], dest)
-    branch_ref = next(
-        (line.split()[1] for line in head_info.splitlines()
-         if line.startswith("ref: ") and line.endswith(" HEAD")),
-        None
-    )
-    if not branch_ref or not branch_ref.startswith("refs/heads/"):
-        raise RuntimeError("Could not resolve upstream default branch")
-    branch = branch_ref.removeprefix("refs/heads/")
-    run(["git", "fetch", "--depth", "1", "origin", branch], dest)
+    # Fetch the server-advertised default HEAD directly. Some Git servers do not
+    # expose the symbolic-ref line required by ls-remote --symref.
+    branch = src.get("default_branch") or "HEAD"
+    run(["git", "fetch", "--depth", "1", "origin", "HEAD"], dest)
     run(["git", "checkout", "--detach", "FETCH_HEAD"], dest)
     return dest, branch
 
