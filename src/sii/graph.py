@@ -108,7 +108,10 @@ def build_skill_graph(rows=None):
                 repository TEXT,
                 path TEXT,
                 content_sha256 TEXT,
-                triage_status TEXT
+                triage_status TEXT,
+                license_policy TEXT,
+                risk_flags_json TEXT NOT NULL DEFAULT '[]',
+                version TEXT
             );
             CREATE TABLE IF NOT EXISTS graph_edges (
                 source_asset_id TEXT NOT NULL,
@@ -130,16 +133,29 @@ def build_skill_graph(rows=None):
             CREATE INDEX IF NOT EXISTS idx_graph_edges_source
                 ON graph_edges(source_asset_id, relation_type);
         """)
+        existing_columns = {row[1] for row in conn.execute("PRAGMA table_info(graph_nodes)")}
+        for column, declaration in (
+            ("license_policy", "TEXT"),
+            ("risk_flags_json", "TEXT NOT NULL DEFAULT '[]'"),
+            ("version", "TEXT"),
+        ):
+            if column not in existing_columns:
+                conn.execute(f"ALTER TABLE graph_nodes ADD COLUMN {column} {declaration}")
         conn.execute("DELETE FROM graph_edges")
         conn.execute("DELETE FROM graph_nodes")
         conn.execute("DELETE FROM graph_unresolved")
         conn.executemany(
-            "INSERT INTO graph_nodes VALUES (?,?,?,?,?,?,?)",
+            """INSERT INTO graph_nodes
+               (asset_id, name, kind, repository, path, content_sha256,
+                triage_status, license_policy, risk_flags_json, version)
+               VALUES (?,?,?,?,?,?,?,?,?,?)""",
             [(
                 row["asset_id"], row.get("name", "Untitled"), row.get("kind"),
                 row.get("source", {}).get("repository"),
                 row.get("source", {}).get("path"), row.get("content_sha256"),
-                row.get("triage_status"),
+                row.get("triage_status"), row.get("license_policy"),
+                json.dumps(row.get("risk_flags", []), ensure_ascii=False),
+                row.get("version"),
             ) for row in assets],
         )
         conn.executemany(
@@ -220,13 +236,43 @@ def graph_neighbors(reference, depth=1):
                     queue.append((neighbor, level + 1))
         placeholders = ",".join("?" for _ in seen)
         node_rows = conn.execute(
-            f"SELECT asset_id, name, kind, repository, path, triage_status FROM graph_nodes WHERE asset_id IN ({placeholders})",
+            f"SELECT asset_id, name, kind, repository, path, triage_status, license_policy, risk_flags_json, version FROM graph_nodes WHERE asset_id IN ({placeholders})",
             tuple(seen),
         ).fetchall()
         return {
             "status": "OK",
-            "nodes": [dict(row) for row in node_rows],
+            "nodes": [{**dict(row), "risk_flags": json.loads(row["risk_flags_json"])} for row in node_rows],
             "edges": list(edge_rows.values()),
         }
+    finally:
+        conn.close()
+
+def graph_unresolved(limit=100):
+    """List unresolved or ambiguous declared references for human curation."""
+    if not DB_PATH.exists():
+        build_skill_graph()
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        tables = {row[0] for row in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        )}
+        if "graph_unresolved" not in tables:
+            build_skill_graph()
+        rows = conn.execute("""
+            SELECT u.source_asset_id, n.name AS source_name, u.relation_type,
+                   u.target_reference, u.status, u.evidence_json
+            FROM graph_unresolved u
+            LEFT JOIN graph_nodes n ON n.asset_id = u.source_asset_id
+            ORDER BY u.status, n.name, u.relation_type
+            LIMIT ?
+        """, (max(1, min(int(limit), 500)),)).fetchall()
+        return [{
+            **{key: row[key] for key in (
+                "source_asset_id", "source_name", "relation_type",
+                "target_reference", "status"
+            )},
+            "evidence": json.loads(row["evidence_json"]),
+        } for row in rows]
     finally:
         conn.close()
