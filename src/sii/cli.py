@@ -168,6 +168,8 @@ def main():
     graph_search.add_argument("--depth", type=int, default=1)
     unresolved = sub.add_parser("graph-unresolved", help="List unresolved graph references for review")
     unresolved.add_argument("--limit", type=int, default=100)
+    compose = sub.add_parser("compose-plan", help="Plan a governed dependency composition without execution")
+    compose.add_argument("asset")
     args = parser.parse_args()
     if args.command == "audit":
         from .audit import main as audit_main
@@ -197,6 +199,10 @@ def main():
     if args.command == "graph-unresolved":
         from .graph import graph_unresolved
         print(json.dumps(graph_unresolved(args.limit), ensure_ascii=False, indent=2))
+        return
+    if args.command == "compose-plan":
+        from .graph import plan_composition
+        print(json.dumps(plan_composition(args.asset), ensure_ascii=False, indent=2))
         return
 
     sources = json.loads(REGISTRY.read_text(encoding="utf-8"))["sources"]
