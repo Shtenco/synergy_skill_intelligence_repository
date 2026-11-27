@@ -1,0 +1,223 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+from collections import defaultdict, deque
+
+from .index import DB_PATH, NORMALIZED
+
+
+RELATION_TYPES = {
+    "DEPENDS_ON", "SPECIALIZES", "CONFLICTS_WITH",
+    "COMPOSES_WITH", "SUPERSEDES", "RELATED_TO", "DUPLICATES",
+}
+
+
+def _aliases(asset):
+    source = asset.get("source", {})
+    repository = source.get("repository", "")
+    path = source.get("path", "")
+    values = {
+        asset.get("asset_id", ""),
+        asset.get("name", ""),
+        f"{repository}:{path}" if repository and path else "",
+        path,
+    }
+    return {value.strip().casefold() for value in values if isinstance(value, str) and value.strip()}
+
+
+def _resolve(reference, aliases):
+    candidates = aliases.get(str(reference).strip().casefold(), set())
+    if len(candidates) == 1:
+        return next(iter(candidates)), None
+    if len(candidates) > 1:
+        return None, "AMBIGUOUS"
+    return None, "UNRESOLVED"
+
+
+def build_skill_graph(rows=None):
+    """Build a provenance-preserving graph from normalized assets.
+
+    Only explicit frontmatter relations and exact content-hash duplicates become
+    edges. No semantic relation is guessed from arbitrary prose.
+    """
+    if rows is None:
+        if not NORMALIZED.exists():
+            raise SystemExit("Run sii normalize first")
+        with NORMALIZED.open(encoding="utf-8") as handle:
+            rows = [json.loads(line) for line in handle if line.strip()]
+
+    assets = [row for row in rows if row.get("asset_id")]
+    aliases = defaultdict(set)
+    by_hash = defaultdict(list)
+    for asset in assets:
+        for alias in _aliases(asset):
+            aliases[alias].add(asset["asset_id"])
+        digest = asset.get("content_sha256")
+        if digest:
+            by_hash[digest].append(asset["asset_id"])
+
+    edges = []
+    unresolved = []
+    for asset in assets:
+        for relation in asset.get("relationships", []):
+            relation_type = relation.get("type")
+            target_ref = relation.get("target")
+            if relation_type not in RELATION_TYPES or not isinstance(target_ref, str):
+                continue
+            target_id, issue = _resolve(target_ref, aliases)
+            evidence = {
+                "source": "frontmatter",
+                "field": relation_type.lower(),
+                "target_reference": target_ref,
+                "source_repository": asset.get("source", {}).get("repository"),
+                "source_path": asset.get("source", {}).get("path"),
+                "source_commit": asset.get("source", {}).get("commit_sha"),
+            }
+            if issue:
+                unresolved.append({
+                    "source_asset_id": asset["asset_id"],
+                    "relation_type": relation_type,
+                    "target_reference": target_ref,
+                    "status": issue,
+                    "evidence": evidence,
+                })
+                continue
+            edges.append((asset["asset_id"], target_id, relation_type, evidence))
+
+    for digest, ids in by_hash.items():
+        unique_ids = sorted(set(ids))
+        if len(unique_ids) < 2:
+            continue
+        canonical = unique_ids[0]
+        for duplicate_id in unique_ids[1:]:
+            edges.append((duplicate_id, canonical, "DUPLICATES", {
+                "source": "content_sha256",
+                "content_sha256": digest,
+                "resolution": "exact_hash_match",
+            }))
+
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS graph_nodes (
+                asset_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                kind TEXT,
+                repository TEXT,
+                path TEXT,
+                content_sha256 TEXT,
+                triage_status TEXT
+            );
+            CREATE TABLE IF NOT EXISTS graph_edges (
+                source_asset_id TEXT NOT NULL,
+                target_asset_id TEXT NOT NULL,
+                relation_type TEXT NOT NULL,
+                evidence_json TEXT NOT NULL,
+                PRIMARY KEY (source_asset_id, target_asset_id, relation_type)
+            );
+            CREATE TABLE IF NOT EXISTS graph_unresolved (
+                source_asset_id TEXT NOT NULL,
+                relation_type TEXT NOT NULL,
+                target_reference TEXT NOT NULL,
+                status TEXT NOT NULL,
+                evidence_json TEXT NOT NULL,
+                PRIMARY KEY (source_asset_id, relation_type, target_reference)
+            );
+            CREATE INDEX IF NOT EXISTS idx_graph_edges_target
+                ON graph_edges(target_asset_id, relation_type);
+            CREATE INDEX IF NOT EXISTS idx_graph_edges_source
+                ON graph_edges(source_asset_id, relation_type);
+        """)
+        conn.execute("DELETE FROM graph_edges")
+        conn.execute("DELETE FROM graph_nodes")
+        conn.execute("DELETE FROM graph_unresolved")
+        conn.executemany(
+            "INSERT INTO graph_nodes VALUES (?,?,?,?,?,?,?)",
+            [(
+                row["asset_id"], row.get("name", "Untitled"), row.get("kind"),
+                row.get("source", {}).get("repository"),
+                row.get("source", {}).get("path"), row.get("content_sha256"),
+                row.get("triage_status"),
+            ) for row in assets],
+        )
+        conn.executemany(
+            "INSERT OR IGNORE INTO graph_edges VALUES (?,?,?,?)",
+            [(src, dst, kind, json.dumps(evidence, ensure_ascii=False, sort_keys=True))
+             for src, dst, kind, evidence in edges],
+        )
+        conn.executemany(
+            "INSERT OR REPLACE INTO graph_unresolved VALUES (?,?,?,?,?)",
+            [(
+                item["source_asset_id"], item["relation_type"],
+                item["target_reference"], item["status"],
+                json.dumps(item["evidence"], ensure_ascii=False, sort_keys=True),
+            ) for item in unresolved],
+        )
+        conn.commit()
+        return {
+            "nodes": len(assets),
+            "edges": conn.execute("SELECT COUNT(*) FROM graph_edges").fetchone()[0],
+            "unresolved": conn.execute("SELECT COUNT(*) FROM graph_unresolved").fetchone()[0],
+            "ambiguous": sum(1 for item in unresolved if item["status"] == "AMBIGUOUS"),
+        }
+    finally:
+        conn.close()
+
+
+def graph_neighbors(reference, depth=1):
+    """Return a bounded breadth-first neighborhood for an exact asset ID or name."""
+    depth = max(1, min(int(depth), 4))
+    if not DB_PATH.exists():
+        build_skill_graph()
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        matches = conn.execute(
+            "SELECT asset_id FROM graph_nodes WHERE asset_id = ? OR lower(name) = lower(?)",
+            (reference, reference),
+        ).fetchall()
+        if len(matches) != 1:
+            return {"status": "NOT_FOUND" if not matches else "AMBIGUOUS", "nodes": [], "edges": []}
+        start = matches[0]["asset_id"]
+        seen = {start}
+        queue = deque([(start, 0)])
+        edge_rows = {}
+        while queue:
+            current, level = queue.popleft()
+            if level >= depth:
+                continue
+            adjacent = conn.execute("""
+                SELECT e.source_asset_id, e.target_asset_id, e.relation_type,
+                       e.evidence_json, n.asset_id AS neighbor_id, n.name, n.kind
+                FROM graph_edges e
+                JOIN graph_nodes n
+                  ON n.asset_id = CASE WHEN e.source_asset_id = ? THEN e.target_asset_id
+                                       ELSE e.source_asset_id END
+                WHERE e.source_asset_id = ? OR e.target_asset_id = ?
+            """, (current, current, current)).fetchall()
+            for row in adjacent:
+                key = (row["source_asset_id"], row["target_asset_id"], row["relation_type"])
+                edge_rows[key] = {
+                    "source_asset_id": row["source_asset_id"],
+                    "target_asset_id": row["target_asset_id"],
+                    "relation_type": row["relation_type"],
+                    "evidence": json.loads(row["evidence_json"]),
+                }
+                neighbor = row["neighbor_id"]
+                if neighbor not in seen:
+                    seen.add(neighbor)
+                    queue.append((neighbor, level + 1))
+        placeholders = ",".join("?" for _ in seen)
+        node_rows = conn.execute(
+            f"SELECT asset_id, name, kind, repository, path, triage_status FROM graph_nodes WHERE asset_id IN ({placeholders})",
+            tuple(seen),
+        ).fetchall()
+        return {
+            "status": "OK",
+            "nodes": [dict(row) for row in node_rows],
+            "edges": list(edge_rows.values()),
+        }
+    finally:
+        conn.close()
