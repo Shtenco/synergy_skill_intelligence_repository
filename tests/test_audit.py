@@ -69,10 +69,12 @@ Never expose private records.
         with tempfile.TemporaryDirectory() as temp:
             destination = write_adaptation(proposal, temp)
             saved = json.loads(destination.read_text(encoding="utf-8"))
-        self.assertTrue(destination.exists())
-        self.assertEqual(saved["adaptation_id"], proposal["adaptation_id"])
-        self.assertNotIn("Do the task safely.", destination.read_text(encoding="utf-8"))
-        self.assertEqual(saved["target"]["key"], "local")
+            self.assertTrue(destination.exists())
+            self.assertEqual(saved["adaptation_id"], proposal["adaptation_id"])
+            self.assertNotIn("Do the task safely.", destination.read_text(encoding="utf-8"))
+            self.assertEqual(saved["target"]["key"], "local")
+            with self.assertRaises(FileExistsError):
+                write_adaptation(proposal, temp)
 
     def test_unknown_license_blocks_redistribution(self):
         result = license_evidence({"license_file": None, "license_text": None})
