@@ -7,7 +7,7 @@ from unittest.mock import patch
 from sii.audit import license_evidence, quality, risk_findings
 from sii.cli import classify_path
 from sii.index import build_index, normalize_records, search_assets
-from sii.graph import build_skill_graph, graph_neighbors, graph_unresolved
+from sii.graph import build_skill_graph, graph_neighbors, graph_unresolved, plan_composition
 
 
 class AuditTests(unittest.TestCase):
@@ -197,6 +197,50 @@ conflicts_with: [Legacy Deployer]
         self.assertEqual(copy_node["license_policy"], "BLOCK_REDISTRIBUTION")
         self.assertEqual(copy_node["risk_flags"], ["untrusted_source"])
         self.assertEqual(copy_node["version"], "1.2.0")
+
+    def test_composition_plan_orders_dependencies_and_never_executes(self):
+        assets = [
+            {
+                "asset_id": "root", "name": "Release", "kind": "workflow",
+                "source": {"repository": "acme/release", "path": "release.md"},
+                "content_sha256": "a" * 64, "triage_status": "APPROVED",
+                "license_policy": None, "relationships": [
+                    {"type": "DEPENDS_ON", "target": "Build"}
+                ],
+            },
+            {
+                "asset_id": "dependency", "name": "Build", "kind": "skill",
+                "source": {"repository": "acme/build", "path": "build.md"},
+                "content_sha256": "b" * 64, "triage_status": "APPROVED",
+                "license_policy": None, "relationships": [],
+            },
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            database = Path(temp) / "plan.sqlite3"
+            with patch("sii.graph.DB_PATH", database):
+                build_skill_graph(assets)
+                plan = plan_composition("Release")
+        self.assertEqual(plan["status"], "PLAN_READY")
+        self.assertEqual([item["name"] for item in plan["ordered_assets"]], ["Build", "Release"])
+        self.assertFalse(plan["execution_permitted"])
+
+    def test_composition_plan_blocks_unreviewed_assets_and_license(self):
+        assets = [{
+            "asset_id": "risky", "name": "Unreviewed", "kind": "skill",
+            "source": {"repository": "acme/risky", "path": "SKILL.md"},
+            "content_sha256": "c" * 64, "triage_status": "NEEDS_REVIEW",
+            "license_policy": "MANUAL_REVIEW_REQUIRED", "relationships": [],
+        }]
+        with tempfile.TemporaryDirectory() as temp:
+            database = Path(temp) / "blocked.sqlite3"
+            with patch("sii.graph.DB_PATH", database):
+                build_skill_graph(assets)
+                plan = plan_composition("Unreviewed")
+        self.assertEqual(plan["status"], "REVIEW_REQUIRED")
+        reasons = {item["reason"] for item in plan["governance_blockers"]}
+        self.assertIn("HUMAN_REVIEW_REQUIRED", reasons)
+        self.assertIn("LICENSE_REQUIRES_HUMAN_REVIEW", reasons)
+        self.assertFalse(plan["execution_permitted"])
 
     def test_skill_graph_resolves_edges_and_records_unresolved_refs(self):
         assets = [
