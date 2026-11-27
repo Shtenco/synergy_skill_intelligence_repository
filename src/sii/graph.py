@@ -280,3 +280,151 @@ def graph_unresolved(limit=100):
         } for row in rows]
     finally:
         conn.close()
+
+
+def plan_composition(reference):
+    """Create a dependency-first composition plan without executing any asset.
+
+    The result is advisory: unresolved references, cycles, explicit conflicts,
+    quarantine/rejection and license restrictions are surfaced as blockers.
+    """
+    graph_tables = set()
+    if DB_PATH.exists():
+        probe = sqlite3.connect(DB_PATH)
+        try:
+            graph_tables = {row[0] for row in probe.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )}
+        finally:
+            probe.close()
+    if not {"graph_nodes", "graph_edges", "graph_unresolved"}.issubset(graph_tables):
+        build_skill_graph()
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        roots = conn.execute(
+            "SELECT * FROM graph_nodes WHERE asset_id = ? OR lower(name) = lower(?)",
+            (reference, reference),
+        ).fetchall()
+        if len(roots) != 1:
+            return {
+                "status": "NOT_FOUND" if not roots else "AMBIGUOUS_ROOT",
+                "root": reference, "execution_permitted": False,
+                "ordered_assets": [], "conflicts": [], "cycles": [],
+                "unresolved_dependencies": [], "governance_blockers": [],
+            }
+        root = roots[0]["asset_id"]
+        node_rows = {
+            row["asset_id"]: dict(row) for row in conn.execute(
+                "SELECT * FROM graph_nodes"
+            ).fetchall()
+        }
+        dependency_edges = conn.execute("""
+            SELECT source_asset_id, target_asset_id
+            FROM graph_edges WHERE relation_type = 'DEPENDS_ON'
+        """).fetchall()
+        dependencies = defaultdict(set)
+        for edge in dependency_edges:
+            dependencies[edge["source_asset_id"]].add(edge["target_asset_id"])
+
+        selected = set()
+        def collect(node_id):
+            if node_id in selected:
+                return
+            selected.add(node_id)
+            for dependency in dependencies.get(node_id, set()):
+                collect(dependency)
+        collect(root)
+
+        order, visiting, visited, cycles = [], [], set(), []
+        def visit(node_id):
+            if node_id in visited:
+                return
+            if node_id in visiting:
+                cycle = visiting[visiting.index(node_id):] + [node_id]
+                cycles.append(cycle)
+                return
+            visiting.append(node_id)
+            for dependency in sorted(dependencies.get(node_id, set())):
+                visit(dependency)
+            visiting.pop()
+            visited.add(node_id)
+            order.append(node_id)
+        visit(root)
+
+        conflict_rows = conn.execute("""
+            SELECT source_asset_id, target_asset_id
+            FROM graph_edges WHERE relation_type = 'CONFLICTS_WITH'
+        """).fetchall()
+        conflicts = []
+        for edge in conflict_rows:
+            left, right = edge["source_asset_id"], edge["target_asset_id"]
+            if left in selected and right in selected:
+                pair = tuple(sorted((left, right)))
+                if pair not in [tuple(item["asset_ids"]) for item in conflicts]:
+                    conflicts.append({
+                        "asset_ids": list(pair),
+                        "names": [node_rows[item]["name"] for item in pair],
+                    })
+
+        placeholders = ",".join("?" for _ in selected)
+        unresolved_rows = conn.execute(
+            f"""SELECT source_asset_id, relation_type, target_reference, status
+                FROM graph_unresolved
+                WHERE relation_type = 'DEPENDS_ON'
+                  AND source_asset_id IN ({placeholders})""",
+            tuple(selected),
+        ).fetchall() if selected else []
+        unresolved_dependencies = [dict(row) for row in unresolved_rows]
+
+        governance_blockers = []
+        for node_id in selected:
+            node = node_rows[node_id]
+            if node.get("triage_status") in {"QUARANTINED", "REJECTED"}:
+                governance_blockers.append({
+                    "asset_id": node_id, "name": node["name"],
+                    "reason": "ASSET_QUARANTINED_OR_REJECTED",
+                })
+            elif node.get("triage_status") not in {"APPROVED", "APPROVED_FOR_TEST"}:
+                governance_blockers.append({
+                    "asset_id": node_id, "name": node["name"],
+                    "reason": "HUMAN_REVIEW_REQUIRED",
+                })
+            if node.get("license_policy") == "BLOCK_REDISTRIBUTION":
+                governance_blockers.append({
+                    "asset_id": node_id, "name": node["name"],
+                    "reason": "LICENSE_BLOCKS_REDISTRIBUTION",
+                })
+
+        if cycles:
+            status = "DEPENDENCY_CYCLE"
+        elif conflicts:
+            status = "CONFLICTING_DEPENDENCIES"
+        elif unresolved_dependencies:
+            status = "UNRESOLVED_DEPENDENCIES"
+        elif governance_blockers:
+            status = "REVIEW_REQUIRED"
+        else:
+            status = "PLAN_READY"
+
+        ordered = [{
+            "asset_id": node_id,
+            "name": node_rows[node_id]["name"],
+            "kind": node_rows[node_id]["kind"],
+            "triage_status": node_rows[node_id]["triage_status"],
+            "license_policy": node_rows[node_id]["license_policy"],
+            "version": node_rows[node_id]["version"],
+        } for node_id in order]
+        return {
+            "status": status,
+            "root": root,
+            "execution_permitted": False,
+            "ordered_assets": ordered,
+            "conflicts": conflicts,
+            "cycles": cycles,
+            "unresolved_dependencies": unresolved_dependencies,
+            "governance_blockers": governance_blockers,
+        }
+    finally:
+        conn.close()
