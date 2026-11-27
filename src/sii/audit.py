@@ -30,7 +30,8 @@ def main():
    row=json.loads(line)
    value,checks,risks=score(row.get("content",""))
    digest=row["content_sha256"]
-   result={k:row.get(k) for k in ("repository","url","commit_sha","path","kind","content_sha256")}
+   result={k:row.get(k) for k in ("repository","url","commit_sha","path","kind","content_sha256","license_file","bytes")}
+   result["license_status"]="license_file_present" if row.get("license_file") else "no_license_file_detected"
    result.update({"quality_score_heuristic":value,"quality_checks":checks,"risk_flags":risks,"duplicate_of":digest if digest in seen else None,"triage_status":"QUARANTINED" if risks else "NEEDS_REVIEW"})
    seen.add(digest)
    out.write(json.dumps(result,ensure_ascii=False)+"\n")
