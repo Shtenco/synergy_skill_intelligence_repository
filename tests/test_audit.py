@@ -3,7 +3,6 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from pathlib import Path
 
 from sii.audit import license_evidence, quality, risk_findings
 from sii.cli import classify_path
