@@ -170,6 +170,13 @@ def main():
     unresolved.add_argument("--limit", type=int, default=100)
     compose = sub.add_parser("compose-plan", help="Plan a governed dependency composition without execution")
     compose.add_argument("asset")
+    profile = sub.add_parser("profile", help="Build explainable capability profiles")
+    profile.add_argument("--asset", help="Optional exact asset ID or name")
+    profile.add_argument("--limit", type=int, default=100)
+    match = sub.add_parser("match", help="Rank assets against a task using lexical evidence")
+    match.add_argument("query")
+    match.add_argument("--limit", type=int, default=10)
+    match.add_argument("--approved-only", action="store_true")
     args = parser.parse_args()
     if args.command == "audit":
         from .audit import main as audit_main
@@ -203,6 +210,22 @@ def main():
     if args.command == "compose-plan":
         from .graph import plan_composition
         print(json.dumps(plan_composition(args.asset), ensure_ascii=False, indent=2))
+        return
+    if args.command == "profile":
+        from .capabilities import profile_catalog
+        profiles = profile_catalog()
+        if args.asset:
+            profiles = [item for item in profiles if
+                        item.get("asset_id") == args.asset or
+                        (item.get("name") or "").casefold() == args.asset.casefold()]
+        for item in profiles[:max(1, min(args.limit, 500))]:
+            print(json.dumps(item, ensure_ascii=False))
+        return
+    if args.command == "match":
+        from .capabilities import match_assets
+        for item in match_assets(args.query, limit=args.limit,
+                                 include_unreviewed=not args.approved_only):
+            print(json.dumps(item, ensure_ascii=False))
         return
 
     sources = json.loads(REGISTRY.read_text(encoding="utf-8"))["sources"]
