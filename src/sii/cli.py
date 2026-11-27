@@ -215,9 +215,14 @@ def main():
         from .capabilities import profile_catalog
         profiles = profile_catalog()
         if args.asset:
-            profiles = [item for item in profiles if
-                        item.get("asset_id") == args.asset or
-                        (item.get("name") or "").casefold() == args.asset.casefold()]
+            exact_ids = [item for item in profiles if item.get("asset_id") == args.asset]
+            matches = exact_ids or [
+                item for item in profiles
+                if (item.get("name") or "").casefold() == args.asset.casefold()
+            ]
+            if len(matches) > 1:
+                raise SystemExit("Ambiguous asset name; use the exact asset_id")
+            profiles = matches
         for item in profiles[:max(1, min(args.limit, 500))]:
             print(json.dumps(item, ensure_ascii=False))
         return
