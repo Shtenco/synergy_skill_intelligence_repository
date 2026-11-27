@@ -11,7 +11,8 @@ Turn external agent capabilities into versioned, provenance-preserving, security
 - [x] Audit regression tests wired into CI
 - [x] 136 source candidates registered; 48 repository records checked against GitHub (47 active, 1 archived candidate)
 - [ ] First 100–200 source repositories cloned and audited
-- [ ] Model-specific adaptation and benchmark harness
+- [x] Immutable model-adaptation preparation briefs for GPT, Claude, Gemini, Qwen and local targets
+- [ ] Model-mediated transformation, provider runtime adapters and benchmark harness
 - [x] Canonical asset normalization, structured YAML frontmatter extraction and local SQLite full-text index
 - [x] Stable asset identity across upstream revisions; source revision tracked separately
 - [x] 22 unit-test methods covering audit, extraction, normalization, FTS, graph traversal and capability matching
@@ -37,13 +38,14 @@ Requirements: Python 3.10+, Git.
     python -m sii profile --asset "Research Planner"
     python -m sii match "research literature synthesis" --limit 10
     python -m sii match "security incident response" --approved-only
+    python -m sii adapt-plan "Research Planner" --target qwen --model-id "exact-model-revision" --runtime "vLLM-version"
 
 Ingestion only clones and reads source files. It never executes third-party scripts, install hooks, notebooks or skills.
 
 ## Structure
 - sources/sources.json — curated source candidates and domain tags.
-- src/sii/ — ingestion, normalization, audit, search, capability profiling, matching and relationship graph.
-- schemas/ — machine-readable asset and capability-profile contracts.
+- src/sii/ — ingestion, normalization, audit, search, capability profiling, matching, relationship graph and adaptation planning.
+- schemas/ — machine-readable asset, capability-profile and adaptation contracts.
 - data/ — generated local artifacts (not committed by default).
 - docs/ — architecture and security policy.
 
