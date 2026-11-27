@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SYNERGY Skill Intelligence Asset",
+  "type": "object",
+  "required": [
+    "asset_id",
+    "kind",
+    "name",
+    "source",
+    "content_sha256",
+    "triage_status"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "skill",
+        "prompt",
+        "system_prompt",
+        "subagent",
+        "workflow",
+        "tool_spec",
+        "agent_rule",
+        "reference",
+        "unknown"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "domain": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "content": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "path"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "commit_sha": {
+          "type": "string"
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "triage_status": {
+      "enum": [
+        "DISCOVERED",
+        "ACQUIRED",
+        "QUARANTINED",
+        "NEEDS_REVIEW",
+        "APPROVED_FOR_TEST",
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "quality_score": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "risk_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "duplicate_of": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}
