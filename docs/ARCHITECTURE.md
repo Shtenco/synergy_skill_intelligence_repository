@@ -29,6 +29,10 @@ Sources -> Acquisition -> Extraction -> Normalization -> Provenance Registry -> 
 
 `python -m sii profile` emits deterministic capability profiles from frontmatter fields (`capabilities`, `inputs`, `outputs`, `tools`, `triggers`, `domains`) plus explicitly low-confidence keyword fallbacks. `python -m sii match <task>` ranks assets by explainable lexical overlap across title, description, declared terms and content; it applies triage, license and risk penalties, and `--approved-only` excludes any asset with governance blockers. Scores are heuristic rankings, not probabilities or evidence of task success. No embeddings, model calls, or benchmark execution are implemented in this layer. Each profile preserves the source repository, path, commit SHA and content hash; its contract is `schemas/capability-profile.schema.json`. Profile lookup by a duplicated name is rejected and requires an exact asset ID. Raw and normalized third-party text plus the SQLite index remain local and are excluded from Git by default. Benchmark fixtures are synthetic; a provider-specific execution adapter is still pending.
 
+## Model adaptation preparation
+
+python -m sii adapt-plan <asset> --target <gpt|claude|gemini|qwen|local> creates a deterministic, non-mutating preparation record. It validates the parent content hash, captures source provenance and target verification requirements, and writes a local JSON brief without copying source text, calling a model, applying a transformation or allowing promotion/execution. Existing adaptation records cannot be overwritten. The contract is schemas/adaptation.schema.json. Model-mediated rewriting, provider adapters, sandbox tests, benchmarks and approval/promotion are not implemented yet.
+
 ## Constraints
 
 - Keep upstream snapshots immutable and separate from derived assets.
