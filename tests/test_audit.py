@@ -139,6 +139,17 @@ Follow the response procedure.
         row = normalize_records(raw, [])[0]
         self.assertEqual(row["triggers"], ["find skills", "rank assets"])
 
+    def test_asset_identity_is_stable_across_source_revisions(self):
+        base = {
+            "repository": "acme/skills", "path": "search/SKILL.md",
+            "branch": "main", "kind": "skill",
+            "content": "# Search", "content_sha256": "f" * 64
+        }
+        first = normalize_records([{**base, "commit_sha": "111111111111"}], [])[0]
+        second = normalize_records([{**base, "commit_sha": "222222222222"}], [])[0]
+        self.assertEqual(first["asset_id"], second["asset_id"])
+        self.assertNotEqual(first["version"], second["version"])
+
 
 if __name__ == "__main__":
     unittest.main()
