@@ -5,6 +5,7 @@ __pycache__/
 .env.*
 data/source_repos/
 data/catalog.jsonl
+data/normalized_catalog.jsonl
 data/audit_report.jsonl
 data/benchmarks/
 *.sqlite3
