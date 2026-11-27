@@ -47,6 +47,8 @@ jobs:
         run: python -m sii normalize
       - name: Build local full-text index
         run: python -m sii index
+      - name: Build skill relationship graph
+        run: python -m sii graph
       - name: Publish metadata-only audit report
         run: |
           git config user.name "github-actions[bot]"
