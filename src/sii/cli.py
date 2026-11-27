@@ -4,8 +4,8 @@ import argparse
 import hashlib
 import json
 import subprocess
-from pathlib import Path
 from datetime import datetime, timezone
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "sources" / "sources.json"
@@ -15,6 +15,7 @@ CATALOG = DATA / "catalog.jsonl"
 MAX_FILE_BYTES = 512_000
 MAX_LICENSE_BYTES = 128_000
 MAX_ARTIFACTS_PER_REPO = 500
+TEXT_SUFFIXES = {".md", ".txt", ".yaml", ".yml", ".json", ".toml", ".xml", ".prompt", ".jinja", ".j2"}
 
 
 def run(cmd, cwd=None):
@@ -22,22 +23,39 @@ def run(cmd, cwd=None):
     return p.stdout.rstrip("\n")
 
 
-def is_candidate(path):
+def classify_path(path):
     p = Path(path)
-    name = p.name
-    lower = name.lower()
+    name = p.name.lower()
     parts = {part.lower() for part in p.parts[:-1]}
-    if name.upper() in {"SKILL.MD", "AGENTS.MD", "CLAUDE.MD", "GEMINI.MD"}:
-        return "skill"
-    if lower.endswith((".prompt", ".prompt.md", ".jinja", ".j2")):
+    suffix = p.suffix.lower()
+
+    if name in {"skill.md", "agents.md", "claude.md", "gemini.md"}:
+        return "agent_rule" if name in {"agents.md", "claude.md", "gemini.md"} else "skill"
+    if name.endswith((".subagent.md", ".agent.md")) or name in {"subagent.md", "agent.md"}:
+        return "subagent"
+    if suffix in {".prompt", ".jinja", ".j2"} or ("prompt" in name and suffix in TEXT_SUFFIXES):
         return "prompt"
-    if "prompt" in lower and p.suffix.lower() in {".md", ".txt", ".yaml", ".yml", ".json"}:
-        return "prompt"
-    if parts.intersection({"prompt", "prompts", "system-prompts", "system_prompts"}) and p.suffix.lower() in {".md", ".txt", ".yaml", ".yml", ".json"}:
-        return "prompt"
-    if "agents" in parts and p.suffix.lower() in {".md", ".yaml", ".yml"}:
-        return "skill"
+    if ".github" in parts and "workflows" in parts and suffix in {".yml", ".yaml"}:
+        return "workflow"
+    if parts.intersection({"workflows", "workflow", "n8n", "zapier"}) and suffix in TEXT_SUFFIXES:
+        return "workflow"
+    if parts.intersection({"subagents", "sub-agents", "agents", ".claude/agents", ".github/agents"}) and suffix in TEXT_SUFFIXES:
+        return "subagent"
+    if "agents" in parts and suffix in TEXT_SUFFIXES:
+        return "subagent"
+    if parts.intersection({"tools", "tool_specs", "tool-specs", "openapi", "functions"}) and suffix in TEXT_SUFFIXES:
+        return "tool_spec"
+    if parts.intersection({"rules", ".claude/rules", ".cursor/rules"}) and suffix in TEXT_SUFFIXES:
+        return "agent_rule"
+    if parts.intersection({"prompt", "prompts", "system-prompts", "system_prompts"}) and suffix in TEXT_SUFFIXES:
+        return "system_prompt" if "system" in "/".join(parts) else "prompt"
+    if name in {"readme.md"} and parts.intersection({"skills", "agents", "prompts"}):
+        return "reference"
     return None
+
+
+def is_candidate(path):
+    return classify_path(path)
 
 
 def read_blob(repo_dir, revision_path, max_bytes):
@@ -51,13 +69,22 @@ def read_blob(repo_dir, revision_path, max_bytes):
     return raw, size
 
 
-def acquire(src, index, total):
+def refresh_repository(src):
     dest = CACHE / src["repository"].replace("/", "__")
     if not dest.exists():
         run(["git", "clone", "--depth", "1", "--filter=blob:none", "--no-checkout",
              "--single-branch", src["url"], str(dest)])
+    else:
+        run(["git", "fetch", "--depth", "1", "origin"], dest)
+    run(["git", "remote", "set-head", "origin", "--auto"], dest)
+    remote_head = run(["git", "symbolic-ref", "--short", "refs/remotes/origin/HEAD"], dest)
+    run(["git", "checkout", "--detach", remote_head], dest)
+    return dest, remote_head.removeprefix("origin/")
+
+
+def acquire(src, index, total):
+    dest, branch = refresh_repository(src)
     commit = run(["git", "rev-parse", "HEAD"], dest)
-    branch = run(["git", "branch", "--show-current"], dest)
     paths = run(["git", "ls-tree", "-r", "--name-only", "HEAD"], dest).splitlines()
     license_path = next((p for p in paths if Path(p).name.lower().startswith("license")), None)
     license_text = None
@@ -71,7 +98,7 @@ def acquire(src, index, total):
 
     records = []
     for rel in paths:
-        kind = is_candidate(rel)
+        kind = classify_path(rel)
         if not kind or len(records) >= MAX_ARTIFACTS_PER_REPO:
             continue
         try:
@@ -87,16 +114,38 @@ def acquire(src, index, total):
                 "bytes": size, "content": content,
                 "acquired_at": datetime.now(timezone.utc).isoformat()
             })
+        except UnicodeDecodeError:
+            continue
         except Exception as exc:
             print(f"  artifact skipped {rel}: {exc}")
     print(f"[{index}/{total}] OK {src['repository']} {commit[:10]} ({len(records)} artifacts)")
     return records
 
 
+def write_catalog(records, refreshed_repositories):
+    # Replace records for successfully refreshed sources; retain previous records for failed/unselected sources.
+    existing = []
+    if CATALOG.exists():
+        with CATALOG.open(encoding="utf-8") as f:
+            for line in f:
+                try:
+                    row = json.loads(line)
+                    if row.get("repository") not in refreshed_repositories:
+                        existing.append(row)
+                except json.JSONDecodeError:
+                    continue
+    merged = existing + records
+    DATA.mkdir(parents=True, exist_ok=True)
+    with CATALOG.open("w", encoding="utf-8") as f:
+        for row in merged:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return len(merged)
+
+
 def main():
     parser = argparse.ArgumentParser(prog="sii")
     sub = parser.add_subparsers(dest="command", required=True)
-    ingest = sub.add_parser("ingest", help="Acquire source repositories and extract skill/prompt artifacts")
+    ingest = sub.add_parser("ingest", help="Acquire source repositories and extract agent assets")
     ingest.add_argument("--limit", type=int, default=0)
     ingest.add_argument("--priority", choices=["P0", "P1", "P2"])
     sub.add_parser("audit", help="Run static quality, license and risk triage")
@@ -112,17 +161,15 @@ def main():
     if args.limit:
         sources = sources[:args.limit]
     CACHE.mkdir(parents=True, exist_ok=True)
-    records = []
+    records, refreshed = [], set()
     for i, src in enumerate(sources, 1):
         try:
             records.extend(acquire(src, i, len(sources)))
+            refreshed.add(src["repository"])
         except Exception as exc:
             print(f"[{i}/{len(sources)}] ERROR {src['repository']}: {exc}")
-    DATA.mkdir(parents=True, exist_ok=True)
-    with CATALOG.open("w", encoding="utf-8") as f:
-        for row in records:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
-    print(f"Inventoried {len(records)} assets from {len(sources)} source repositories. Catalog: {CATALOG}")
+    total = write_catalog(records, refreshed)
+    print(f"Catalog contains {total} assets; refreshed {len(refreshed)}/{len(sources)} selected sources.")
 
 
 if __name__ == "__main__":
