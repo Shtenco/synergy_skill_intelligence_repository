@@ -48,6 +48,20 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(rows[0]["source"]["repository"], "acme/skills")
         self.assertEqual(len(rows[0]["asset_id"]), 64)
 
+    def test_normalizer_joins_audit_by_repository_and_path(self):
+        raw = [
+            {"repository": "one/repo", "path": "SKILL.md", "commit_sha": "1", "kind": "skill", "content": "same", "content_sha256": "b" * 64},
+            {"repository": "two/repo", "path": "SKILL.md", "commit_sha": "2", "kind": "skill", "content": "same", "content_sha256": "b" * 64},
+        ]
+        audits = [
+            {"repository": "one/repo", "path": "SKILL.md", "content_sha256": "b" * 64, "license_policy": "MANUAL_REVIEW_REQUIRED", "license_spdx_guess": "MIT"},
+            {"repository": "two/repo", "path": "SKILL.md", "content_sha256": "b" * 64, "license_policy": "BLOCK_REDISTRIBUTION"},
+        ]
+        rows = normalize_records(raw, audits)
+        self.assertEqual(rows[0]["source"]["license"], "MIT")
+        self.assertEqual(rows[1]["source"]["license"], None)
+        self.assertEqual(rows[1]["license_policy"], "BLOCK_REDISTRIBUTION")
+
     def test_agent_rules_are_extracted(self):
         self.assertEqual(classify_path("AGENTS.md"), "agent_rule")
         self.assertEqual(classify_path(".cursor/rules/security.mdc"), "agent_rule")
