@@ -164,6 +164,33 @@
     },
     "automated_approval": {
       "const": false
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "target"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "DEPENDS_ON",
+              "SPECIALIZES",
+              "CONFLICTS_WITH",
+              "COMPOSES_WITH",
+              "SUPERSEDES",
+              "RELATED_TO"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "additionalProperties": true
