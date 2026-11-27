@@ -151,10 +151,28 @@ def main():
     ingest.add_argument("--limit", type=int, default=0)
     ingest.add_argument("--priority", choices=["P0", "P1", "P2"])
     sub.add_parser("audit", help="Run static quality, license and risk triage")
+    sub.add_parser("normalize", help="Convert acquired artifacts to the canonical asset schema")
+    sub.add_parser("index", help="Build the local SQLite full-text search index")
+    search = sub.add_parser("search", help="Search normalized assets")
+    search.add_argument("query")
+    search.add_argument("--limit", type=int, default=20)
     args = parser.parse_args()
     if args.command == "audit":
         from .audit import main as audit_main
         audit_main()
+        return
+    if args.command == "normalize":
+        from .index import normalize_catalog
+        normalize_catalog()
+        return
+    if args.command == "index":
+        from .index import build_index
+        build_index()
+        return
+    if args.command == "search":
+        from .index import search_assets
+        for item in search_assets(args.query, args.limit):
+            print(json.dumps(item, ensure_ascii=False))
         return
 
     sources = json.loads(REGISTRY.read_text(encoding="utf-8"))["sources"]
