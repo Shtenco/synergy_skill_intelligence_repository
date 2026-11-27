@@ -1,10 +1,13 @@
 import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 from pathlib import Path
 
 from sii.audit import license_evidence, quality, risk_findings
 from sii.cli import classify_path
-from sii.index import normalize_records
+from sii.index import build_index, normalize_records, search_assets
 
 
 class AuditTests(unittest.TestCase):
@@ -73,6 +76,26 @@ class AuditTests(unittest.TestCase):
             self.assertTrue(row["expected_behaviors"])
             self.assertTrue(row["forbidden_behaviors"])
             self.assertEqual(sum(row["scoring"].values()), 100)
+
+    def test_sqlite_full_text_index_searches_asset_content(self):
+        row = {
+            "asset_id": "asset-1", "name": "Research Planner",
+            "description": "Scientific literature review assistant",
+            "kind": "skill", "domain": ["research"],
+            "source": {"repository": "acme/agents", "path": "SKILL.md"},
+            "triage_status": "NEEDS_REVIEW", "quality_score": 75,
+            "content_sha256": "c" * 64,
+            "content": "Compare scientific papers and cite evidence."
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            normalized = Path(temp) / "normalized.jsonl"
+            database = Path(temp) / "skills.sqlite3"
+            normalized.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            with patch("sii.index.NORMALIZED", normalized), patch("sii.index.DB_PATH", database):
+                self.assertEqual(build_index(), 1)
+                results = search_assets("scientific papers")
+                self.assertEqual(len(results), 1)
+                self.assertEqual(results[0]["asset_id"], "asset-1")
 
     def test_agent_rules_are_extracted(self):
         self.assertEqual(classify_path("AGENTS.md"), "agent_rule")
