@@ -7,7 +7,7 @@ from unittest.mock import patch
 from sii.audit import license_evidence, quality, risk_findings
 from sii.cli import classify_path
 from sii.index import build_index, normalize_records, search_assets
-from sii.graph import build_skill_graph, graph_neighbors
+from sii.graph import build_skill_graph, graph_neighbors, graph_unresolved
 
 
 class AuditTests(unittest.TestCase):
@@ -170,6 +170,34 @@ conflicts_with: [Legacy Deployer]
             {"type": "DEPENDS_ON", "target": "Release Checklist"},
         ])
 
+    def test_skill_graph_marks_exact_content_duplicates(self):
+        assets = [
+            {
+                "asset_id": "x1", "name": "Original", "kind": "skill",
+                "source": {"repository": "acme/a", "path": "SKILL.md"},
+                "content_sha256": "9" * 64, "triage_status": "NEEDS_REVIEW",
+            },
+            {
+                "asset_id": "x2", "name": "Copy", "kind": "skill",
+                "source": {"repository": "acme/b", "path": "SKILL.md"},
+                "content_sha256": "9" * 64, "triage_status": "NEEDS_REVIEW",
+                "license_policy": "BLOCK_REDISTRIBUTION",
+                "risk_flags": ["untrusted_source"],
+                "version": "1.2.0",
+            },
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            database = Path(temp) / "duplicates.sqlite3"
+            with patch("sii.graph.DB_PATH", database):
+                summary = build_skill_graph(assets)
+                neighborhood = graph_neighbors("Copy")
+        self.assertEqual(summary["edges"], 1)
+        self.assertEqual(neighborhood["edges"][0]["relation_type"], "DUPLICATES")
+        copy_node = next(node for node in neighborhood["nodes"] if node["name"] == "Copy")
+        self.assertEqual(copy_node["license_policy"], "BLOCK_REDISTRIBUTION")
+        self.assertEqual(copy_node["risk_flags"], ["untrusted_source"])
+        self.assertEqual(copy_node["version"], "1.2.0")
+
     def test_skill_graph_resolves_edges_and_records_unresolved_refs(self):
         assets = [
             {
@@ -197,6 +225,9 @@ conflicts_with: [Legacy Deployer]
         self.assertEqual(neighborhood["status"], "OK")
         self.assertEqual({node["name"] for node in neighborhood["nodes"]}, {"Planner", "Checklist"})
         self.assertEqual(neighborhood["edges"][0]["relation_type"], "DEPENDS_ON")
+        unresolved = graph_unresolved()
+        self.assertEqual(unresolved[0]["target_reference"], "Missing Asset")
+        self.assertEqual(unresolved[0]["status"], "UNRESOLVED")
 
 
 if __name__ == "__main__":
