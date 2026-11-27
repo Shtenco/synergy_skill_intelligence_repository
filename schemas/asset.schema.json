@@ -112,6 +112,58 @@
     },
     "version": {
       "type": "string"
+    },
+    "license_status": {
+      "enum": [
+        "UNKNOWN",
+        "FILE_PRESENT_UNCLASSIFIED",
+        "TEXT_MATCH_HEURISTIC"
+      ]
+    },
+    "license_policy": {
+      "enum": [
+        "BLOCK_REDISTRIBUTION",
+        "MANUAL_REVIEW_REQUIRED"
+      ]
+    },
+    "quality_checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "risk_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "severity",
+          "evidence"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review_required": {
+      "type": "boolean"
+    },
+    "automated_approval": {
+      "const": false
     }
   },
   "additionalProperties": true
