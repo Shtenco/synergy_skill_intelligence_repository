@@ -14,7 +14,7 @@ Turn external agent capabilities into versioned, provenance-preserving, security
 - [ ] Model-specific adaptation and benchmark harness
 - [x] Canonical asset normalization, structured YAML frontmatter extraction and local SQLite full-text index
 - [x] Stable asset identity across upstream revisions; source revision tracked separately
-- [x] 17 unit-test cases covering audit, extraction, normalization, FTS and graph traversal
+- [x] 18 unit-test cases covering audit, extraction, normalization, FTS and graph traversal
 - [x] Provenance-aware skill relationship graph with unresolved-reference tracking
 - [ ] Semantic search API and MCP interface
 - [ ] Feedback-driven version evolution
@@ -31,6 +31,7 @@ Requirements: Python 3.10+, Git.
     python -m sii search "research agent"
     python -m sii graph
     python -m sii graph-search "Research Planner" --depth 2
+    python -m sii graph-unresolved --limit 100
 
 Ingestion only clones and reads source files. It never executes third-party scripts, install hooks, notebooks or skills.
 
