@@ -1,5 +1,6 @@
 import unittest
 
+from sii.cli import classify_path
 from sii.audit import license_evidence, quality, risk_findings
 
 
@@ -23,6 +24,20 @@ class AuditTests(unittest.TestCase):
         self.assertGreaterEqual(score, 0)
         self.assertLessEqual(score, 100)
         self.assertEqual(len(checks), 8)
+
+    def test_subagent_paths_are_extracted(self):
+        self.assertEqual(classify_path("agents/researcher.md"), "subagent")
+        self.assertEqual(classify_path(".claude/agents/planner.md"), "subagent")
+        self.assertEqual(classify_path("team/critic.subagent.md"), "subagent")
+
+    def test_workflow_and_tool_specs_are_extracted(self):
+        self.assertEqual(classify_path(".github/workflows/ci.yml"), "workflow")
+        self.assertEqual(classify_path("tools/search/openapi.yaml"), "tool_spec")
+        self.assertEqual(classify_path("prompts/system-prompt.md"), "prompt")
+
+    def test_agent_rules_are_extracted(self):
+        self.assertEqual(classify_path("AGENTS.md"), "agent_rule")
+        self.assertEqual(classify_path(".cursor/rules/security.mdc"), None)
 
 
 if __name__ == "__main__":
