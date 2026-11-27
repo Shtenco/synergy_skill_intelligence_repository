@@ -399,6 +399,11 @@ def plan_composition(reference):
                     "asset_id": node_id, "name": node["name"],
                     "reason": "LICENSE_BLOCKS_REDISTRIBUTION",
                 })
+            elif node.get("license_policy") == "MANUAL_REVIEW_REQUIRED":
+                governance_blockers.append({
+                    "asset_id": node_id, "name": node["name"],
+                    "reason": "LICENSE_REQUIRES_HUMAN_REVIEW",
+                })
 
         if cycles:
             status = "DEPENDENCY_CYCLE"
