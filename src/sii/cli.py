@@ -162,6 +162,10 @@ def main():
     search = sub.add_parser("search", help="Search normalized assets")
     search.add_argument("query")
     search.add_argument("--limit", type=int, default=20)
+    sub.add_parser("graph", help="Build the provenance-aware skill relationship graph")
+    graph_search = sub.add_parser("graph-search", help="Show an asset's bounded graph neighborhood")
+    graph_search.add_argument("asset")
+    graph_search.add_argument("--depth", type=int, default=1)
     args = parser.parse_args()
     if args.command == "audit":
         from .audit import main as audit_main
@@ -179,6 +183,14 @@ def main():
         from .index import search_assets
         for item in search_assets(args.query, args.limit):
             print(json.dumps(item, ensure_ascii=False))
+        return
+    if args.command == "graph":
+        from .graph import build_skill_graph
+        print(json.dumps(build_skill_graph(), ensure_ascii=False, indent=2))
+        return
+    if args.command == "graph-search":
+        from .graph import graph_neighbors
+        print(json.dumps(graph_neighbors(args.asset, args.depth), ensure_ascii=False, indent=2))
         return
 
     sources = json.loads(REGISTRY.read_text(encoding="utf-8"))["sources"]
