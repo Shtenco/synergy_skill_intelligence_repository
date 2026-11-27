@@ -49,7 +49,7 @@ def main():
             print(f"[{i}/{len(sources)}] ERROR {src['repository']}: {exc}")
     DATA.mkdir(parents=True,exist_ok=True)
     with CATALOG.open("w",encoding="utf-8") as f:
-        for row in records: f.write(json.dumps(row,ensure_ascii=False)+"\\n")
+        for row in records: f.write(json.dumps(row,ensure_ascii=False)+"\n")
     print(f"Inventoried {len(records)} assets from {len(sources)} sources. Catalog: {CATALOG}")
 
 if __name__=="__main__": main()
