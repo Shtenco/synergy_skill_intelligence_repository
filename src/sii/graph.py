@@ -249,16 +249,20 @@ def graph_neighbors(reference, depth=1):
 
 def graph_unresolved(limit=100):
     """List unresolved or ambiguous declared references for human curation."""
-    if not DB_PATH.exists():
+    graph_tables = set()
+    if DB_PATH.exists():
+        probe = sqlite3.connect(DB_PATH)
+        try:
+            graph_tables = {row[0] for row in probe.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )}
+        finally:
+            probe.close()
+    if not {"graph_unresolved", "graph_nodes"}.issubset(graph_tables):
         build_skill_graph()
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     try:
-        tables = {row[0] for row in conn.execute(
-            "SELECT name FROM sqlite_master WHERE type='table'"
-        )}
-        if "graph_unresolved" not in tables:
-            build_skill_graph()
         rows = conn.execute("""
             SELECT u.source_asset_id, n.name AS source_name, u.relation_type,
                    u.target_reference, u.status, u.evidence_json
