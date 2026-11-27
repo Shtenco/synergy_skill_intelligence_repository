@@ -166,6 +166,8 @@ def main():
     graph_search = sub.add_parser("graph-search", help="Show an asset's bounded graph neighborhood")
     graph_search.add_argument("asset")
     graph_search.add_argument("--depth", type=int, default=1)
+    unresolved = sub.add_parser("graph-unresolved", help="List unresolved graph references for review")
+    unresolved.add_argument("--limit", type=int, default=100)
     args = parser.parse_args()
     if args.command == "audit":
         from .audit import main as audit_main
@@ -191,6 +193,10 @@ def main():
     if args.command == "graph-search":
         from .graph import graph_neighbors
         print(json.dumps(graph_neighbors(args.asset, args.depth), ensure_ascii=False, indent=2))
+        return
+    if args.command == "graph-unresolved":
+        from .graph import graph_unresolved
+        print(json.dumps(graph_unresolved(args.limit), ensure_ascii=False, indent=2))
         return
 
     sources = json.loads(REGISTRY.read_text(encoding="utf-8"))["sources"]
