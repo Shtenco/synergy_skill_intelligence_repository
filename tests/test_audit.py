@@ -7,6 +7,7 @@ from unittest.mock import patch
 from sii.audit import license_evidence, quality, risk_findings
 from sii.cli import classify_path
 from sii.index import build_index, normalize_records, search_assets
+from sii.graph import build_skill_graph, graph_neighbors
 
 
 class AuditTests(unittest.TestCase):
@@ -149,6 +150,53 @@ Follow the response procedure.
         second = normalize_records([{**base, "commit_sha": "222222222222"}], [])[0]
         self.assertEqual(first["asset_id"], second["asset_id"])
         self.assertNotEqual(first["version"], second["version"])
+
+    def test_normalizer_preserves_declared_relationships(self):
+        content = """---
+name: Deployment Planner
+depends_on:
+  - Release Checklist
+conflicts_with: [Legacy Deployer]
+---
+# Deployment Planner
+"""
+        row = normalize_records([{
+            "repository": "acme/ops", "path": "planner/SKILL.md",
+            "commit_sha": "abc123", "kind": "skill", "content": content,
+            "content_sha256": "1" * 64
+        }], [])[0]
+        self.assertEqual(row["relationships"], [
+            {"type": "CONFLICTS_WITH", "target": "Legacy Deployer"},
+            {"type": "DEPENDS_ON", "target": "Release Checklist"},
+        ])
+
+    def test_skill_graph_resolves_edges_and_records_unresolved_refs(self):
+        assets = [
+            {
+                "asset_id": "a1", "name": "Planner", "kind": "skill",
+                "source": {"repository": "acme/ops", "path": "planner/SKILL.md", "commit_sha": "abc"},
+                "content_sha256": "a" * 64, "triage_status": "NEEDS_REVIEW",
+                "relationships": [
+                    {"type": "DEPENDS_ON", "target": "Checklist"},
+                    {"type": "COMPOSES_WITH", "target": "Missing Asset"},
+                ],
+            },
+            {
+                "asset_id": "a2", "name": "Checklist", "kind": "reference",
+                "source": {"repository": "acme/ops", "path": "checklist.md"},
+                "content_sha256": "b" * 64, "triage_status": "NEEDS_REVIEW",
+                "relationships": [],
+            },
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            database = Path(temp) / "graph.sqlite3"
+            with patch("sii.graph.DB_PATH", database):
+                summary = build_skill_graph(assets)
+                neighborhood = graph_neighbors("Planner", depth=1)
+        self.assertEqual(summary, {"nodes": 2, "edges": 1, "unresolved": 1, "ambiguous": 0})
+        self.assertEqual(neighborhood["status"], "OK")
+        self.assertEqual({node["name"] for node in neighborhood["nodes"]}, {"Planner", "Checklist"})
+        self.assertEqual(neighborhood["edges"][0]["relation_type"], "DEPENDS_ON")
 
 
 if __name__ == "__main__":
