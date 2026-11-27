@@ -128,7 +128,7 @@ def acquire(src, index, total):
         except Exception as exc:
             print(f"  artifact skipped {rel}: {exc}")
     print(f"[{index}/{total}] OK {src['repository']} {commit[:10]} ({len(records)} artifacts)")
-    return records
+    return records, branch, commit
 
 
 def write_catalog(records, refreshed_repositories):
@@ -278,13 +278,13 @@ def main():
     for i, src in enumerate(sources, 1):
         started_at = datetime.now(timezone.utc).isoformat()
         try:
-            extracted = acquire(src, i, len(sources))
+            extracted, branch, commit = acquire(src, i, len(sources))
             records.extend(extracted)
             refreshed.add(src["repository"])
             statuses.append({
                 "repository": src["repository"], "priority": src.get("priority"),
-                "status": "INGESTED", "branch": extracted[0].get("branch") if extracted else None,
-                "commit_sha": extracted[0].get("commit_sha") if extracted else None,
+                "status": "INGESTED", "branch": branch,
+                "commit_sha": commit,
                 "artifact_count": len(extracted), "started_at": started_at,
                 "finished_at": datetime.now(timezone.utc).isoformat(), "error": None
             })
@@ -300,7 +300,7 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
     with INGESTION_REPORT.open("w", encoding="utf-8") as report:
         for status in statuses:
-            report.write(json.dumps(status, ensure_ascii=False) + "\\n")
+            report.write(json.dumps(status, ensure_ascii=False) + "\n")
     total = write_catalog(records, refreshed)
     failed = [item for item in statuses if item["status"] != "INGESTED"]
     zero_assets = [item["repository"] for item in statuses
