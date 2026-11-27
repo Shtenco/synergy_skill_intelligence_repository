@@ -54,11 +54,11 @@ def _domain(text):
 
 
 def normalize_records(raw_rows, audit_rows):
-    audit_by_hash = {row.get("content_sha256"): row for row in audit_rows}
+    audit_by_key = {(row.get("repository"), row.get("path"), row.get("content_sha256")): row for row in audit_rows}
     output = []
     for row in raw_rows:
         digest = row["content_sha256"]
-        audit = audit_by_hash.get(digest, {})
+        audit = audit_by_key.get((row.get("repository"), row.get("path"), digest), {})
         content = row.get("content", "")
         metadata = _frontmatter(content)
         path = row.get("path", "")
