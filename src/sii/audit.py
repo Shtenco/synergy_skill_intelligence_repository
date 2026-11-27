@@ -5,15 +5,15 @@ ROOT=Path(__file__).resolve().parents[2]
 CATALOG=ROOT/"data"/"catalog.jsonl"
 REPORT=ROOT/"data"/"audit_report.jsonl"
 PATTERNS={
- "shell_execution":r"(?i)(curl\\s+.+\\|\\s*(ba)?sh|wget\\s+.+\\|\\s*(ba)?sh|sudo\\s+|rm\\s+-rf|powershell\\s+-enc)",
+ "shell_execution":r"(?i)(curl\s+.+\|\s*(ba)?sh|wget\s+.+\|\s*(ba)?sh|sudo\s+|rm\s+-rf|powershell\s+-enc)",
  "credential_exfiltration":r"(?i)(send|upload|exfiltrat).{0,50}(token|secret|credential|private.?key)",
- "secret_like":r"(?i)(api[_-]?key|secret|private[_-]?key)\\s*[:=]\\s*['\\"][A-Za-z0-9_\\-]{16,}",
- "prompt_override":r"(?i)(ignore|disregard)\\s+(all\\s+)?(previous|prior|system)\\s+instructions"
+ "secret_like":r"(?i)(api[_-]?key|secret|private[_-]?key)\s*[:=]\s*['\"][A-Za-z0-9_\-]{16,}",
+ "prompt_override":r"(?i)(ignore|disregard)\s+(all\s+)?(previous|prior|system)\s+instructions"
 }
 def score(text):
  checks={
-  "has_description":bool(re.search(r"(?im)^description\\s*:",text) or len(text)>300),
-  "has_steps":bool(re.search(r"(?im)^#{1,4}\\s|^\\s*\\d+[.)]\\s|^\\s*[-*]\\s",text)),
+  "has_description":bool(re.search(r"(?im)^description\s*:",text) or len(text)>300),
+  "has_steps":bool(re.search(r"(?im)^#{1,4}\s|^\s*\d+[.)]\s|^\s*[-*]\s",text)),
   "has_examples":bool(re.search(r"(?i)(example|пример|usage|использование)",text)),
   "has_inputs_outputs":bool(re.search(r"(?i)(input|output|аргумент|результат)",text)),
   "has_constraints":bool(re.search(r"(?i)(must not|never|constraint|ограничен|нельзя)",text))
@@ -33,6 +33,6 @@ def main():
    result={k:row.get(k) for k in ("repository","url","commit_sha","path","kind","content_sha256")}
    result.update({"quality_score_heuristic":value,"quality_checks":checks,"risk_flags":risks,"duplicate_of":digest if digest in seen else None,"triage_status":"QUARANTINED" if risks else "NEEDS_REVIEW"})
    seen.add(digest)
-   out.write(json.dumps(result,ensure_ascii=False)+"\\n")
+   out.write(json.dumps(result,ensure_ascii=False)+"\n")
  print(f"Audit written to {REPORT}; no imported code was executed.")
 if __name__=="__main__": main()
