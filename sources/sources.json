@@ -368,6 +368,348 @@
       "url": "https://github.com/Synoikos/skillnet",
       "priority": "P2",
       "status": "candidate"
+    },
+    {
+      "repository": "heilcheng/awesome-agent-skills",
+      "url": "https://github.com/heilcheng/awesome-agent-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "libukai/awesome-agent-skills",
+      "url": "https://github.com/libukai/awesome-agent-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "RKiding/Awesome-finance-skills",
+      "url": "https://github.com/RKiding/Awesome-finance-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "0xNyk/awesome-hermes-agent",
+      "url": "https://github.com/0xNyk/awesome-hermes-agent",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "Prat011/awesome-llm-skills",
+      "url": "https://github.com/Prat011/awesome-llm-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "yaklang/hack-skills",
+      "url": "https://github.com/yaklang/hack-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "skillmatic-ai/awesome-agent-skills",
+      "url": "https://github.com/skillmatic-ai/awesome-agent-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "gamedev-skills/awesome-gamedev-agent-skills",
+      "url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "bergside/awesome-design-skills",
+      "url": "https://github.com/bergside/awesome-design-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "ZeroPointRepo/awesome-hermes-skills",
+      "url": "https://github.com/ZeroPointRepo/awesome-hermes-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "abubakarsiddik31/claude-skills-collection",
+      "url": "https://github.com/abubakarsiddik31/claude-skills-collection",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "GetBindu/awesome-claude-code-and-skills",
+      "url": "https://github.com/GetBindu/awesome-claude-code-and-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "karanb192/awesome-claude-skills",
+      "url": "https://github.com/karanb192/awesome-claude-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "alirezarezvani/claude-code-tresor",
+      "url": "https://github.com/alirezarezvani/claude-code-tresor",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "coleam00/second-brain-skills",
+      "url": "https://github.com/coleam00/second-brain-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "glittercowboy/taches-cc-resources",
+      "url": "https://github.com/glittercowboy/taches-cc-resources",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "samber/cc-skills-golang",
+      "url": "https://github.com/samber/cc-skills-golang",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "aspi6246/Claude-Code-Skills-for-Academics",
+      "url": "https://github.com/aspi6246/Claude-Code-Skills-for-Academics",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "aaron-he-zhu/seo-geo-claude-skills",
+      "url": "https://github.com/aaron-he-zhu/seo-geo-claude-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "OpenClaudia/openclaudia-skills",
+      "url": "https://github.com/OpenClaudia/openclaudia-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "syntax-syndicate/marketing-skills",
+      "url": "https://github.com/syntax-syndicate/marketing-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "superamped/ai-marketing-skills",
+      "url": "https://github.com/superamped/ai-marketing-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "futantan/agent-skills.md",
+      "url": "https://github.com/futantan/agent-skills.md",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "EverMind-AI/SkillCorpus",
+      "url": "https://github.com/EverMind-AI/SkillCorpus",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "TerminalSkills/skills",
+      "url": "https://github.com/TerminalSkills/skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "mxyhi/ok-skills",
+      "url": "https://github.com/mxyhi/ok-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "K-Dense-AI/mimeo",
+      "url": "https://github.com/K-Dense-AI/mimeo",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "Narwhal-Lab/MagicSkills",
+      "url": "https://github.com/Narwhal-Lab/MagicSkills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "WenyuChiou/ai-research-skills",
+      "url": "https://github.com/WenyuChiou/ai-research-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "alpacahq/alpaca-skills",
+      "url": "https://github.com/alpacahq/alpaca-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "ThomasMoreAI/legal-skills-open",
+      "url": "https://github.com/ThomasMoreAI/legal-skills-open",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "machina-sports/sports-skills",
+      "url": "https://github.com/machina-sports/sports-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "seb1n/awesome-ai-agent-skills",
+      "url": "https://github.com/seb1n/awesome-ai-agent-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "YouMind-OpenLab/awesome-gemini-3-prompts",
+      "url": "https://github.com/YouMind-OpenLab/awesome-gemini-3-prompts",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "langgptai/awesome-gemini-prompts",
+      "url": "https://github.com/langgptai/awesome-gemini-prompts",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "langgptai/awesome-llama-prompts",
+      "url": "https://github.com/langgptai/awesome-llama-prompts",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "killop/awesome-llm-prompts",
+      "url": "https://github.com/killop/awesome-llm-prompts",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "ManuelSLemos/awesome-llm-system-prompts",
+      "url": "https://github.com/ManuelSLemos/awesome-llm-system-prompts",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "EliFuzz/awesome-system-prompts",
+      "url": "https://github.com/EliFuzz/awesome-system-prompts",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "tallesborges/agentic-system-prompts",
+      "url": "https://github.com/tallesborges/agentic-system-prompts",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "matlab/prompts",
+      "url": "https://github.com/matlab/prompts",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "MushroomFleet/LLM-Base-Prompts",
+      "url": "https://github.com/MushroomFleet/LLM-Base-Prompts",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "siddythings/system-prompts-and-models-of-ai-tools",
+      "url": "https://github.com/siddythings/system-prompts-and-models-of-ai-tools",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "taishi-i/awesome-ChatGPT-repositories",
+      "url": "https://github.com/taishi-i/awesome-ChatGPT-repositories",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "koji/awesome-llm-agents",
+      "url": "https://github.com/koji/awesome-llm-agents",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "talhaanwarch/awesome-llmops-platforms",
+      "url": "https://github.com/talhaanwarch/awesome-llmops-platforms",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "awelist/awesome-prompt-engineering",
+      "url": "https://github.com/awelist/awesome-prompt-engineering",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "Awesome-llms-labs/awesome-AI-agent-orchestration",
+      "url": "https://github.com/Awesome-llms-labs/awesome-AI-agent-orchestration",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "CoDS-GCS/MAFBench",
+      "url": "https://github.com/CoDS-GCS/MAFBench",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "jxtse/scientific-research-skills",
+      "url": "https://github.com/jxtse/scientific-research-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "neverbiasu/awesome-research-skills",
+      "url": "https://github.com/neverbiasu/awesome-research-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "gxCaesar/open-research-skills",
+      "url": "https://github.com/gxCaesar/open-research-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "Lord1Egypt/scientific-agent-toolkit",
+      "url": "https://github.com/Lord1Egypt/scientific-agent-toolkit",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "d-wwei/Event-Driven-Arbitrage-Scanner",
+      "url": "https://github.com/d-wwei/Event-Driven-Arbitrage-Scanner",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "DarwinFinance/agent-skills",
+      "url": "https://github.com/DarwinFinance/agent-skills",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "aglio-lab/ai-agent-frameworks",
+      "url": "https://github.com/aglio-lab/ai-agent-frameworks",
+      "priority": "P2",
+      "status": "candidate"
+    },
+    {
+      "repository": "mcp-gateway-registry/awesome-mcp-gateway",
+      "url": "https://github.com/mcp-gateway-registry/awesome-mcp-gateway",
+      "priority": "P2",
+      "status": "candidate"
     }
   ]
 }
