@@ -8,6 +8,7 @@ Turn external agent capabilities into versioned, provenance-preserving, security
 ## Status
 - [x] Repository bootstrap and source registry
 - [x] Ingestion and static triage pipeline
+- [x] 118 source candidates registered; 30 repository records checked against GitHub (29 active, 1 archived candidate)
 - [ ] First 100–200 source repositories cloned and audited
 - [ ] Model-specific adaptation and benchmark harness
 - [ ] Search API, semantic index and MCP interface
@@ -33,4 +34,6 @@ Ingestion only clones and reads source files. It never executes third-party scri
 ## Trust model
 Every imported asset is untrusted until reviewed. Preserve upstream URL, commit SHA, original path, license evidence and content hash. Do not execute imported code. Quarantine suspicious content. Public visibility does not grant redistribution rights.
 
-See docs/ARCHITECTURE.md, SECURITY.md and sources/sources.json.
+A GitHub Actions workflow is configured to acquire the registered source corpus and publish a metadata-only audit report. Check the Actions tab for run status and artifacts. The runner does not execute imported code.
+
+See docs/ARCHITECTURE.md, docs/EVALUATION.md, docs/ADAPTATION.md, SECURITY.md and sources/sources.json.
