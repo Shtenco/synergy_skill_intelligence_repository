@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+data/source_repos/
+data/catalog.jsonl
+data/audit_report.jsonl
+data/benchmarks/
+*.sqlite3
+.DS_Store
