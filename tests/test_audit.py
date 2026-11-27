@@ -8,6 +8,7 @@ from sii.audit import license_evidence, quality, risk_findings
 from sii.cli import classify_path
 from sii.index import build_index, normalize_records, search_assets
 from sii.graph import build_skill_graph, graph_neighbors, graph_unresolved, plan_composition
+from sii.capabilities import profile_asset, match_assets
 
 
 class AuditTests(unittest.TestCase):
@@ -150,6 +151,63 @@ Follow the response procedure.
         second = normalize_records([{**base, "commit_sha": "222222222222"}], [])[0]
         self.assertEqual(first["asset_id"], second["asset_id"])
         self.assertNotEqual(first["version"], second["version"])
+
+    def test_capability_profile_prefers_declared_frontmatter_evidence(self):
+        asset = {
+            "asset_id": "profile-1", "name": "Incident Analyst",
+            "kind": "skill", "description": "Security incident response",
+            "domain": ["security"], "triage_status": "NEEDS_REVIEW",
+            "license_policy": "MANUAL_REVIEW_REQUIRED",
+            "content": """---
+name: Incident Analyst
+capabilities:
+  - incident triage
+  - threat analysis
+inputs: [alert, log]
+outputs: [incident report]
+tools: [SIEM]
+triggers: [security incident]
+---
+# Incident Analyst
+Review alerts and identify security threats.
+"""
+        }
+        profile = profile_asset(asset)
+        self.assertEqual(profile["declared"]["capabilities"], ["incident triage", "threat analysis"])
+        self.assertEqual(profile["evidence"]["capabilities"]["source"], "frontmatter")
+        self.assertFalse(profile["governance"]["automated_approval"])
+        self.assertEqual(profile["method"], "frontmatter_plus_deterministic_keyword_rules")
+
+    def test_semantic_matcher_is_explainable_and_applies_governance_gates(self):
+        assets = [
+            {
+                "asset_id": "approved", "name": "Security Threat Analyst",
+                "description": "Threat analysis and security incident triage",
+                "kind": "skill", "domain": ["security"],
+                "triage_status": "APPROVED", "license_policy": None,
+                "risk_flags": [],
+                "content": "Analyze security incidents and threat evidence."
+            },
+            {
+                "asset_id": "unreviewed", "name": "Security Threat Analyst Copy",
+                "description": "Threat analysis",
+                "kind": "skill", "domain": ["security"],
+                "triage_status": "NEEDS_REVIEW",
+                "license_policy": "BLOCK_REDISTRIBUTION",
+                "risk_flags": ["remote_shell"],
+                "content": "Analyze security incidents and threat evidence."
+            },
+        ]
+        results = match_assets("security threat analysis", assets, limit=10)
+        self.assertEqual(results[0]["asset_id"], "approved")
+        self.assertEqual(results[0]["score_type"], "heuristic_not_probability")
+        self.assertTrue(results[0]["matched_terms"]["content"])
+        self.assertFalse(results[0]["benchmark_verified"])
+        self.assertIn("HUMAN_REVIEW_REQUIRED", next(
+            row for row in results if row["asset_id"] == "unreviewed"
+        )["governance_blockers"])
+        approved_only = match_assets("security threat analysis", assets, include_unreviewed=False)
+        self.assertEqual([row["asset_id"] for row in approved_only], ["approved"])
 
     def test_normalizer_preserves_declared_relationships(self):
         content = """---
