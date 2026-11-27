@@ -169,7 +169,16 @@ def build_skill_graph(rows=None):
 def graph_neighbors(reference, depth=1):
     """Return a bounded breadth-first neighborhood for an exact asset ID or name."""
     depth = max(1, min(int(depth), 4))
-    if not DB_PATH.exists():
+    graph_tables = set()
+    if DB_PATH.exists():
+        probe = sqlite3.connect(DB_PATH)
+        try:
+            graph_tables = {row[0] for row in probe.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )}
+        finally:
+            probe.close()
+    if not {"graph_nodes", "graph_edges"}.issubset(graph_tables):
         build_skill_graph()
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
