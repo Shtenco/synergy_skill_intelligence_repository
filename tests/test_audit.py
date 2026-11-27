@@ -105,6 +105,40 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(classify_path("AGENTS.md"), "agent_rule")
         self.assertEqual(classify_path(".cursor/rules/security.mdc"), "agent_rule")
 
+    def test_normalizer_preserves_yaml_frontmatter_lists(self):
+        content = """---
+name: Incident Response
+description: Structured response workflow
+triggers:
+  - production outage
+  - security incident
+domains: [security, operations]
+---
+# Incident Response
+Follow the response procedure.
+"""
+        raw = [{
+            "repository": "acme/skills", "path": "incident/SKILL.md",
+            "commit_sha": "def", "branch": "main", "kind": "skill",
+            "content": content, "content_sha256": "d" * 64
+        }]
+        row = normalize_records(raw, [])[0]
+        self.assertEqual(row["name"], "Incident Response")
+        self.assertEqual(row["description"], "Structured response workflow")
+        self.assertEqual(row["triggers"], ["production outage", "security incident"])
+        self.assertIn("security", row["domain"])
+        self.assertIn("operations", row["domain"])
+
+    def test_normalizer_preserves_inline_trigger_lists(self):
+        content = '---\\nname: Search\\ntriggers: ["find skills", "rank assets"]\\n---\\n# Search'
+        raw = [{
+            "repository": "acme/skills", "path": "search/SKILL.md",
+            "commit_sha": "ghi", "kind": "skill", "content": content,
+            "content_sha256": "e" * 64
+        }]
+        row = normalize_records(raw, [])[0]
+        self.assertEqual(row["triggers"], ["find skills", "rank assets"])
+
 
 if __name__ == "__main__":
     unittest.main()
