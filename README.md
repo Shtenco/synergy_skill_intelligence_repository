@@ -7,7 +7,8 @@ Turn external agent capabilities into versioned, provenance-preserving, security
 
 ## Status
 - [x] Repository bootstrap and source registry
-- [x] Ingestion and license-aware static triage pipeline\n- [x] Audit regression tests wired into CI
+- [x] Ingestion and license-aware static triage pipeline
+- [x] Audit regression tests wired into CI
 - [x] 136 source candidates registered; 48 repository records checked against GitHub (47 active, 1 archived candidate)
 - [ ] First 100–200 source repositories cloned and audited
 - [ ] Model-specific adaptation and benchmark harness
