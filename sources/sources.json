@@ -7,103 +7,137 @@
       "repository": "anthropics/skills",
       "url": "https://github.com/anthropics/skills",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "VoltAgent/awesome-agent-skills",
       "url": "https://github.com/VoltAgent/awesome-agent-skills",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "sickn33/agentic-awesome-skills",
       "url": "https://github.com/sickn33/agentic-awesome-skills",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "github/awesome-copilot",
       "url": "https://github.com/github/awesome-copilot",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "hesreallyhim/awesome-claude-code",
       "url": "https://github.com/hesreallyhim/awesome-claude-code",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "ComposioHQ/awesome-claude-skills",
       "url": "https://github.com/ComposioHQ/awesome-claude-skills",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "master",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "wshobson/agents",
       "url": "https://github.com/wshobson/agents",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "Jeffallan/claude-skills",
       "url": "https://github.com/Jeffallan/claude-skills",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "hashicorp/agent-skills",
       "url": "https://github.com/hashicorp/agent-skills",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "softaworks/agent-toolkit",
       "url": "https://github.com/softaworks/agent-toolkit",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "mattpocock/skills",
       "url": "https://github.com/mattpocock/skills",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "addyosmani/agent-skills",
       "url": "https://github.com/addyosmani/agent-skills",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "alirezarezvani/claude-skills",
       "url": "https://github.com/alirezarezvani/claude-skills",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "f/prompts.chat",
       "url": "https://github.com/f/prompts.chat",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "ai-boost/awesome-prompts",
       "url": "https://github.com/ai-boost/awesome-prompts",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "snwfdhmp/awesome-gpt-prompt-engineering",
       "url": "https://github.com/snwfdhmp/awesome-gpt-prompt-engineering",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "langgptai/awesome-system-prompts",
       "url": "https://github.com/langgptai/awesome-system-prompts",
       "priority": "P0",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "0xeb/TheBigPromptLibrary",
@@ -133,25 +167,33 @@
       "repository": "getzep/graphiti",
       "url": "https://github.com/getzep/graphiti",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "NirDiamant/Agent_Memory_Techniques",
       "url": "https://github.com/NirDiamant/Agent_Memory_Techniques",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "doobidoo/mcp-memory-service",
       "url": "https://github.com/doobidoo/mcp-memory-service",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "NVIDIA/context-aware-rag",
       "url": "https://github.com/NVIDIA/context-aware-rag",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "FareedKhan-dev/agentic-knowledge-graph",
@@ -169,19 +211,25 @@
       "repository": "mem0ai/mem0",
       "url": "https://github.com/mem0ai/mem0",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "letta-ai/letta",
       "url": "https://github.com/letta-ai/letta",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "topoteretes/cognee",
       "url": "https://github.com/topoteretes/cognee",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "langchain-ai/langmem",
@@ -193,19 +241,25 @@
       "repository": "langchain-ai/langgraph",
       "url": "https://github.com/langchain-ai/langgraph",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "crewAIInc/crewAI",
       "url": "https://github.com/crewAIInc/crewAI",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "microsoft/autogen",
       "url": "https://github.com/microsoft/autogen",
       "priority": "P1",
-      "status": "candidate"
+      "status": "archived_candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "agno-agi/agno",
@@ -217,13 +271,17 @@
       "repository": "run-llama/llama_index",
       "url": "https://github.com/run-llama/llama_index",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "stanfordnlp/dspy",
       "url": "https://github.com/stanfordnlp/dspy",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "huggingface/smolagents",
@@ -235,7 +293,9 @@
       "repository": "openai/openai-agents-python",
       "url": "https://github.com/openai/openai-agents-python",
       "priority": "P1",
-      "status": "candidate"
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked"
     },
     {
       "repository": "google/adk-python",
