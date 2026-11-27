@@ -312,7 +312,7 @@ def plan_composition(reference):
                 "status": "NOT_FOUND" if not roots else "AMBIGUOUS_ROOT",
                 "root": reference, "execution_permitted": False,
                 "ordered_assets": [], "conflicts": [], "cycles": [],
-                "unresolved_dependencies": [], "governance_blockers": [],
+                "unresolved_dependencies": [], "unresolved_relationships": [], "governance_blockers": [],
             }
         root = roots[0]["asset_id"]
         node_rows = {
@@ -372,11 +372,14 @@ def plan_composition(reference):
         unresolved_rows = conn.execute(
             f"""SELECT source_asset_id, relation_type, target_reference, status
                 FROM graph_unresolved
-                WHERE relation_type = 'DEPENDS_ON'
-                  AND source_asset_id IN ({placeholders})""",
+                WHERE source_asset_id IN ({placeholders})""",
             tuple(selected),
         ).fetchall() if selected else []
-        unresolved_dependencies = [dict(row) for row in unresolved_rows]
+        unresolved_relationships = [dict(row) for row in unresolved_rows]
+        unresolved_dependencies = [
+            item for item in unresolved_relationships
+            if item["relation_type"] == "DEPENDS_ON"
+        ]
 
         governance_blockers = []
         for node_id in selected:
@@ -403,6 +406,8 @@ def plan_composition(reference):
             status = "CONFLICTING_DEPENDENCIES"
         elif unresolved_dependencies:
             status = "UNRESOLVED_DEPENDENCIES"
+        elif unresolved_relationships:
+            status = "UNRESOLVED_RELATIONSHIPS"
         elif governance_blockers:
             status = "REVIEW_REQUIRED"
         else:
@@ -424,6 +429,7 @@ def plan_composition(reference):
             "conflicts": conflicts,
             "cycles": cycles,
             "unresolved_dependencies": unresolved_dependencies,
+            "unresolved_relationships": unresolved_relationships,
             "governance_blockers": governance_blockers,
         }
     finally:
