@@ -87,6 +87,30 @@ def _domain(text):
     return [name for name, terms in rules.items() if any(term in lowered for term in terms)]
 
 
+def _relationship_metadata(metadata):
+    """Return normalized, declarative relationship references from frontmatter."""
+    aliases = {
+        "dependencies": "DEPENDS_ON",
+        "depends_on": "DEPENDS_ON",
+        "specializes": "SPECIALIZES",
+        "conflicts_with": "CONFLICTS_WITH",
+        "composes_with": "COMPOSES_WITH",
+        "supersedes": "SUPERSEDES",
+        "related_assets": "RELATED_TO",
+    }
+    relationships = []
+    for key, relation_type in aliases.items():
+        value = metadata.get(key)
+        if not value:
+            continue
+        refs = value if isinstance(value, list) else [value]
+        for ref in refs:
+            if isinstance(ref, str) and ref.strip():
+                relationships.append({"type": relation_type, "target": ref.strip()})
+    unique = {(item["type"], item["target"]): item for item in relationships}
+    return sorted(unique.values(), key=lambda item: (item["type"], item["target"].casefold()))
+
+
 def normalize_records(raw_rows, audit_rows):
     audit_by_key = {(row.get("repository"), row.get("path"), row.get("content_sha256")): row for row in audit_rows}
     output = []
@@ -121,6 +145,7 @@ def normalize_records(raw_rows, audit_rows):
                 metadata.get("triggers", []) if isinstance(metadata.get("triggers", []), list)
                 else [metadata["triggers"]] if metadata.get("triggers") else []
             ),
+            "relationships": _relationship_metadata(metadata),
             "content": content,
             "source": {
                 "repository": row.get("repository", ""),
