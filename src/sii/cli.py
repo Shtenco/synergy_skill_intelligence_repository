@@ -177,6 +177,12 @@ def main():
     match.add_argument("query")
     match.add_argument("--limit", type=int, default=10)
     match.add_argument("--approved-only", action="store_true")
+    adapt = sub.add_parser("adapt-plan", help="Create a non-mutating model adaptation brief")
+    adapt.add_argument("asset", help="Exact asset ID or unambiguous asset name")
+    adapt.add_argument("--target", required=True, choices=["gpt", "claude", "gemini", "qwen", "local"])
+    adapt.add_argument("--model-id", help="Exact model ID or local model revision")
+    adapt.add_argument("--runtime", help="Target runtime/framework and version")
+    adapt.add_argument("--output-dir", default=str(DATA / "adaptations"))
     args = parser.parse_args()
     if args.command == "audit":
         from .audit import main as audit_main
@@ -231,6 +237,34 @@ def main():
         for item in match_assets(args.query, limit=args.limit,
                                  include_unreviewed=not args.approved_only):
             print(json.dumps(item, ensure_ascii=False))
+        return
+
+    if args.command == "adapt-plan":
+        from .adaptation import prepare_adaptation, write_adaptation
+        from .index import NORMALIZED
+        if not NORMALIZED.exists():
+            raise SystemExit("Run sii normalize first")
+        with NORMALIZED.open(encoding="utf-8") as handle:
+            assets = [json.loads(line) for line in handle if line.strip()]
+        exact_ids = [item for item in assets if item.get("asset_id") == args.asset]
+        matches = exact_ids or [
+            item for item in assets
+            if (item.get("name") or "").casefold() == args.asset.casefold()
+        ]
+        if not matches:
+            raise SystemExit("Asset not found; run sii normalize and check the asset ID")
+        if len(matches) != 1:
+            raise SystemExit("Ambiguous asset name; use the exact asset_id")
+        proposal = prepare_adaptation(
+            matches[0], args.target, model_id=args.model_id, runtime=args.runtime
+        )
+        destination = write_adaptation(proposal, args.output_dir)
+        print(json.dumps({
+            "adaptation_id": proposal["adaptation_id"],
+            "status": proposal["status"],
+            "output": str(destination),
+            "promotion_permitted": proposal["governance"]["promotion_permitted"],
+        }, ensure_ascii=False, indent=2))
         return
 
     sources = json.loads(REGISTRY.read_text(encoding="utf-8"))["sources"]
