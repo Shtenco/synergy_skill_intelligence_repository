@@ -20,7 +20,12 @@ def main():
     ingest=sub.add_parser("ingest", help="Clone source candidates and inventory skills/prompts")
     ingest.add_argument("--limit", type=int, default=0)
     ingest.add_argument("--priority", choices=["P0","P1","P2"])
+    sub.add_parser("audit", help="Run static quality and risk triage")
     args=parser.parse_args()
+    if args.command=="audit":
+        from .audit import main as audit_main
+        audit_main()
+        return
     sources=json.loads(REGISTRY.read_text(encoding="utf-8"))["sources"]
     if args.priority: sources=[s for s in sources if s["priority"]==args.priority]
     if args.limit: sources=sources[:args.limit]
