@@ -76,12 +76,18 @@ def refresh_repository(src):
     if not dest.exists():
         run(["git", "clone", "--depth", "1", "--filter=blob:none", "--no-checkout",
              "--single-branch", src["url"], str(dest)])
-    else:
-        run(["git", "fetch", "--depth", "1", "origin"], dest)
-    run(["git", "remote", "set-head", "origin", "--auto"], dest)
-    remote_head = run(["git", "symbolic-ref", "--short", "refs/remotes/origin/HEAD"], dest)
-    run(["git", "checkout", "--detach", remote_head], dest)
-    return dest, remote_head.removeprefix("origin/")
+    head_info = run(["git", "ls-remote", "--symref", "origin", "HEAD"], dest)
+    branch_ref = next(
+        (line.split()[1] for line in head_info.splitlines()
+         if line.startswith("ref: ") and line.endswith(" HEAD")),
+        None
+    )
+    if not branch_ref or not branch_ref.startswith("refs/heads/"):
+        raise RuntimeError("Could not resolve upstream default branch")
+    branch = branch_ref.removeprefix("refs/heads/")
+    run(["git", "fetch", "--depth", "1", "origin", branch], dest)
+    run(["git", "checkout", "--detach", "FETCH_HEAD"], dest)
+    return dest, branch
 
 
 def acquire(src, index, total):
