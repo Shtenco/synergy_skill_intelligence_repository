@@ -14,9 +14,9 @@ Turn external agent capabilities into versioned, provenance-preserving, security
 - [ ] Model-specific adaptation and benchmark harness
 - [x] Canonical asset normalization, structured YAML frontmatter extraction and local SQLite full-text index
 - [x] Stable asset identity across upstream revisions; source revision tracked separately
-- [x] 20 unit-test cases covering audit, extraction, normalization, FTS and graph traversal
+- [x] 22 unit-test cases covering audit, extraction, normalization, FTS, graph traversal and capability matching
 - [x] Provenance-aware skill relationship graph with unresolved-reference tracking
-- [ ] Semantic search API and MCP interface
+- [x] Explainable capability profiling and governance-aware lexical matching (no embeddings or LLM inference)\n- [ ] Embedding-based semantic search API and MCP interface
 - [ ] Feedback-driven version evolution
 
 ## Quick start
@@ -32,14 +32,14 @@ Requirements: Python 3.10+, Git.
     python -m sii graph
     python -m sii graph-search "Research Planner" --depth 2
     python -m sii graph-unresolved --limit 100
-    python -m sii compose-plan "Research Planner"
+    python -m sii compose-plan "Research Planner"\n    python -m sii profile --asset "Research Planner"\n    python -m sii match "research literature synthesis" --limit 10\n    python -m sii match "security incident response" --approved-only
 
 Ingestion only clones and reads source files. It never executes third-party scripts, install hooks, notebooks or skills.
 
 ## Structure
 - sources/sources.json — curated source candidates and domain tags.
-- src/sii/ — ingestion, normalization, audit, search index and relationship graph.
-- schemas/ — machine-readable asset contract.
+- src/sii/ — ingestion, normalization, audit, search, capability profiling, matching and relationship graph.
+- schemas/ — machine-readable asset and capability-profile contracts.
 - data/ — generated local artifacts (not committed by default).
 - docs/ — architecture and security policy.
 
