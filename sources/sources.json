@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "curated_at": "2026-11-28",
-  "policy": "Candidate registry only. Verify existence, branch, license, pinned commit, content and security. Public visibility is not redistribution permission.",
+  "policy": "Candidate registry only. Repository existence and public visibility were checked for entries marked repository_exists_checked; content quality, branch head, license terms and security still require ingestion and review. Public visibility is not redistribution permission.",
   "sources": [
     {
       "repository": "anthropics/skills",
@@ -770,6 +770,168 @@
       "url": "https://github.com/mcp-gateway-registry/awesome-mcp-gateway",
       "priority": "P2",
       "status": "candidate"
+    },
+    {
+      "repository": "disler/the-library",
+      "url": "https://github.com/disler/the-library",
+      "priority": "P0",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "mayurrathi/awesome-agent-skills",
+      "url": "https://github.com/mayurrathi/awesome-agent-skills",
+      "priority": "P0",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "rscheiwe/open-skills",
+      "url": "https://github.com/rscheiwe/open-skills",
+      "priority": "P0",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "Shubhamsaboo/awesome-llm-apps",
+      "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "NVIDIA/SkillSpector",
+      "url": "https://github.com/NVIDIA/SkillSpector",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "alirezarezvani/claude-code-skill-factory",
+      "url": "https://github.com/alirezarezvani/claude-code-skill-factory",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "dev",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "obielin/skillshield",
+      "url": "https://github.com/obielin/skillshield",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "thedesignproject/agent-skills",
+      "url": "https://github.com/thedesignproject/agent-skills",
+      "priority": "P0",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "jdrhyne/agent-skills",
+      "url": "https://github.com/jdrhyne/agent-skills",
+      "priority": "P0",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "Nimbleway/agent-skills",
+      "url": "https://github.com/Nimbleway/agent-skills",
+      "priority": "P0",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "Blink-h/agent-startup-kit",
+      "url": "https://github.com/Blink-h/agent-startup-kit",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "EtienneLescot/n8n-as-code",
+      "url": "https://github.com/EtienneLescot/n8n-as-code",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "ckelsoe/prompt-architect",
+      "url": "https://github.com/ckelsoe/prompt-architect",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "Crumbgrabber/llm_system_template_agents_skills_patterns_tools_prompts",
+      "url": "https://github.com/Crumbgrabber/llm_system_template_agents_skills_patterns_tools_prompts",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "you112ef/awesome-system-prompts",
+      "url": "https://github.com/you112ef/awesome-system-prompts",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "AtaCanYmc/prompts-and-skills",
+      "url": "https://github.com/AtaCanYmc/prompts-and-skills",
+      "priority": "P0",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "soahimrahman/ai-agent-skills-collection",
+      "url": "https://github.com/soahimrahman/ai-agent-skills-collection",
+      "priority": "P0",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
+    },
+    {
+      "repository": "minipuft/claude-prompts-mcp",
+      "url": "https://github.com/minipuft/claude-prompts-mcp",
+      "priority": "P1",
+      "status": "candidate",
+      "default_branch": "main",
+      "validation": "repository_exists_checked",
+      "metadata_checked_at": "2026-11-28"
     }
   ],
   "ingestion_requested_at": "2026-11-28",
